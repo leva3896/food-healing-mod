@@ -27,10 +27,12 @@ public class HealthDisplayOverlay {
     // Vanilla chat draws its background at Z=50 and text at Z=100. Z=200 is vanilla's normal GUI foreground layer.
     private static final float HUD_FOREGROUND_Z = 200.0F;
 
-    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
+    // Cancel before Pre listeners (e.g. Mantle at LOW) draw replacement hearts.
+    // Cancelling at LOWEST only suppresses Forge's later draw, not pixels already drawn.
+    @SubscribeEvent(priority = EventPriority.HIGHEST, receiveCanceled = true)
     public static void onRenderGuiOverlayPre(RenderGuiOverlayEvent.Pre event) {
         // バニラのハート表示だけをキャンセルする。数値描画は独立したPostイベントで行う。
-        if (event.getOverlay() == VanillaGuiOverlay.PLAYER_HEALTH.type()) {
+        if (ClientHudSettings.healthVisible() && event.getOverlay() == VanillaGuiOverlay.PLAYER_HEALTH.type()) {
             Minecraft mc = Minecraft.getInstance();
             Player player = mc.player;
 
@@ -54,7 +56,7 @@ public class HealthDisplayOverlay {
         guiGraphics.pose().pushPose();
         try {
             guiGraphics.pose().translate(0.0F, 0.0F, HUD_FOREGROUND_Z);
-            renderHealthText(guiGraphics, screenWidth, screenHeight);
+            if (ClientHudSettings.healthVisible()) renderHealthText(guiGraphics, screenWidth, screenHeight);
             renderHeroicsAndShokugiText(guiGraphics);
         } finally {
             guiGraphics.pose().popPose();
@@ -149,6 +151,13 @@ public class HealthDisplayOverlay {
             int sY = FoodHealingConfig.COMMON.shokugiTextOffsetY.get();
             
             guiGraphics.drawString(font, shokugiText, sX, sY, 0x55FF55, true); // Green color with shadow
+            CombatStatusOverlay.draw(guiGraphics, player, cap, sX,
+                    Math.max(sY + (com.leva.foodhealing.FoodHealingClientConfig.showSkillPoints() ? 24 : 12),
+                            (trueHeroicsActive || heroicsActive) ? FoodHealingConfig.COMMON.heroicsTextOffsetY.get() + 12 : 0));
+            if (com.leva.foodhealing.FoodHealingClientConfig.showSkillPoints()) {
+                guiGraphics.drawString(font, net.minecraft.network.chat.Component.translatable(
+                        "hud.foodhealing.skill_points", cap.getUnspentSkillPoints()), sX, sY + 12, 0xFFFFD166, true);
+            }
         });
     }
 

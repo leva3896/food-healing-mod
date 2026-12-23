@@ -9,8 +9,35 @@ import java.util.Set;
 
 public final class FoodHealingSkills {
     private static final Map<String, SkillDefinition> DEFINITIONS = createDefinitions();
-    private static final Set<String> IMPLEMENTATION_PENDING = Set.of(
-            FoodHealingSkillIds.BREAK_REALM_MASTERY);
+    private static final Set<String> IMPLEMENTATION_PENDING = Set.of();
+
+    // Fixed v3.1.0 RC4 prices. Never derive a historical refund from current prices.
+    public static final Map<String, Integer> OLD_ADVANCED_COSTS = Map.of(
+            FoodHealingSkillIds.GUTS, 10, FoodHealingSkillIds.TRUE_GUTS, 20,
+            FoodHealingSkillIds.HEROICS, 30, FoodHealingSkillIds.TRUE_HEROICS, 100,
+            FoodHealingSkillIds.PURSUIT, 100, FoodHealingSkillIds.IMMOVABLE_MASTERY, 50);
+
+    public static boolean advancedFood(String id) {
+        return AdvancedSkills.FOOD.contains(id);
+    }
+
+    public static boolean advancedStat(String id) {
+        return AdvancedSkills.findStat(id) != null;
+    }
+
+    public static boolean advancedUnlocked(IShokugiData data) {
+        return !data.isLegacyMigrationPending() && data.advancedMigrationReady()
+                && data.getSkillLevel(FoodHealingSkillIds.ARMOR_MASTERY) == 1
+                && data.getSkillLevel(FoodHealingSkillIds.KONGO) == 1
+                && data.getSkillLevel(FoodHealingSkillIds.BREAK_REALM_MASTERY) == 1;
+    }
+
+    /** Purchase gate only. Never use this to switch off a legacy owner's purification. */
+    public static boolean needsAdvancedUnlock(String id) {
+        return advancedFood(id) || FoodHealingSkillIds.PURIFICATION.equals(id)
+                || FoodHealingSkillIds.PURIFICATION_MASTERY.equals(id)
+                || FoodHealingSkillIds.TRUTH_MASTERY.equals(id);
+    }
 
     private FoodHealingSkills() {
     }
@@ -59,6 +86,12 @@ public final class FoodHealingSkills {
             return PurchaseResult.INSUFFICIENT_SP;
         }
         data.setSkillLevel(skillId, expectedLevel + 1);
+        if (skillId.equals(FoodHealingSkillIds.PROTOTYPE_MACHINE_CROSSBOW)
+                || skillId.equals(FoodHealingSkillIds.BREAK_REALM_MASTERY)) {
+            // First acquisition is ON even if an unowned OFF entry survived in old data.
+            // Existing skills and their upgrade toggle behavior remain unchanged.
+            data.setSkillDisabled(skillId, false);
+        }
         return PurchaseResult.SUCCESS;
     }
 
@@ -72,7 +105,13 @@ public final class FoodHealingSkills {
         if (data.isLegacyMigrationPending()) {
             return PurchaseResult.LEGACY_MIGRATION_PENDING;
         }
+        if (needsAdvancedUnlock(skillId) && !advancedUnlocked(data)) {
+            return PurchaseResult.PREREQUISITE_MISSING;
+        }
         if (skillId.equals(FoodHealingSkillIds.FLIGHT) && !data.isFlightAcquisitionValid()) {
+            return PurchaseResult.STALE_REQUEST;
+        }
+        if (skillId.equals(FoodHealingSkillIds.TACZ_AMMO_CONSERVATION) && !data.isAmmoAcquisitionValid()) {
             return PurchaseResult.STALE_REQUEST;
         }
         // Mastery readiness does not make malformed canonical ownership purchasable.
@@ -80,18 +119,24 @@ public final class FoodHealingSkills {
         if ((skillId.equals(FoodHealingSkillIds.PURIFICATION_MASTERY)
                 || skillId.equals(FoodHealingSkillIds.TRUTH_MASTERY)
                 || skillId.equals(FoodHealingSkillIds.QUARRYING)
-                || skillId.equals(FoodHealingSkillIds.IMMOVABLE_MASTERY))
+                || skillId.equals(FoodHealingSkillIds.IMMOVABLE_MASTERY)
+                || skillId.equals(FoodHealingSkillIds.BREAK_REALM_MASTERY)
+                || skillId.equals(FoodHealingSkillIds.PROTOTYPE_MACHINE_CROSSBOW))
                 && data.getAcquiredSkills().entrySet().stream().anyMatch(entry -> {
                     SkillDefinition acquired = DEFINITIONS.get(entry.getKey());
                     return acquired == null || entry.getValue() < 1 || entry.getValue() > acquired.maxLevel();
                 })) {
             return PurchaseResult.STALE_REQUEST;
         }
+        if (skillId.equals(FoodHealingSkillIds.PROTOTYPE_MACHINE_CROSSBOW)
+                && !data.isFlightAcquisitionValid()) {
+            return PurchaseResult.STALE_REQUEST;
+        }
         if (definition.openPrerequisites()) {
             return PurchaseResult.OPEN_PREREQUISITES;
         }
         int currentLevel = data.getSkillLevel(skillId);
-        if (currentLevel != expectedLevel) {
+        if (currentLevel < 0 || currentLevel != expectedLevel) {
             return PurchaseResult.STALE_REQUEST;
         }
         if (currentLevel >= definition.maxLevel()) {
@@ -104,6 +149,10 @@ public final class FoodHealingSkills {
         long cost = definition.levelCosts()[currentLevel];
         if (data.getUnspentSkillPoints() < cost || data.getSpentSkillPoints() > Long.MAX_VALUE - cost) {
             return PurchaseResult.INSUFFICIENT_SP;
+        }
+        if ((skillId.equals(FoodHealingSkillIds.RECOIL_REDUCTION) || skillId.equals(FoodHealingSkillIds.PRECISION_SHOOTING))
+                && !com.leva.foodhealing.compat.TaczAmmoCompatibility.shootingSkillsSupported()) {
+            return PurchaseResult.OPTIONAL_MOD_MISSING;
         }
         if (skillId.equals(FoodHealingSkillIds.TACZ_AMMO_CONSERVATION)
                 && !com.leva.foodhealing.compat.TaczAmmoCompatibility.supported()) {
@@ -168,7 +217,7 @@ public final class FoodHealingSkills {
         Map<String, SkillDefinition> definitions = new LinkedHashMap<>();
         add(definitions, FoodHealingSkillIds.FIRE_RESISTANCE, null, 0, false, 1);
         add(definitions, FoodHealingSkillIds.WATER_NIGHT_VISION, null, 0, false, 1);
-        add(definitions, FoodHealingSkillIds.FAST_EATING, null, 0, false, 10);
+        add(definitions, FoodHealingSkillIds.FAST_EATING, null, 0, false, 10, 100);
         add(definitions, FoodHealingSkillIds.ACROBATICS, null, 0, false, 1);
         add(definitions, FoodHealingSkillIds.FLAME_BLESSING, null, 0, false, 2);
         add(definitions, FoodHealingSkillIds.EXPLOSION_RESISTANCE, null, 0, false, 10);
@@ -184,16 +233,35 @@ public final class FoodHealingSkills {
         add(definitions, FoodHealingSkillIds.KONGO, null, 0, false, 50);
         add(definitions, FoodHealingSkillIds.IMMOVABLE_MASTERY, null, 0, false, 50);
         add(definitions, FoodHealingSkillIds.PURSUIT, null, 0, false,
-                100, 100, 100, 100, 100, 100, 100, 100, 100);
+                1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000);
 
-        add(definitions, FoodHealingSkillIds.GUTS, null, 0, false, 10, 10, 10, 10, 10);
-        add(definitions, FoodHealingSkillIds.TRUE_GUTS, FoodHealingSkillIds.GUTS, 5, false, 20);
-        add(definitions, FoodHealingSkillIds.HEROICS, null, 0, false, 30, 30, 30, 30, 30);
-        add(definitions, FoodHealingSkillIds.TRUE_HEROICS, FoodHealingSkillIds.HEROICS, 5, false, 100);
+        add(definitions, FoodHealingSkillIds.GUTS, null, 0, false, 20, 20, 20, 20, 20);
+        add(definitions, FoodHealingSkillIds.TRUE_GUTS, FoodHealingSkillIds.GUTS, 5, false, 100);
+        add(definitions, FoodHealingSkillIds.HEROICS, null, 0, false, 200, 200, 200, 200, 200);
+        add(definitions, FoodHealingSkillIds.TRUE_HEROICS, FoodHealingSkillIds.HEROICS, 5, false, 2000);
         add(definitions, FoodHealingSkillIds.BREAK_REALM_MASTERY, null, 0, false, 20);
         add(definitions, FoodHealingSkillIds.PURIFICATION_MASTERY, FoodHealingSkillIds.PURIFICATION, 1, false, 100);
         add(definitions, FoodHealingSkillIds.TRUTH_MASTERY, FoodHealingSkillIds.PURIFICATION_MASTERY, 1, false, 500);
         add(definitions, FoodHealingSkillIds.TACZ_AMMO_CONSERVATION, null, 0, false, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50);
+        // v3.1 Phase 1 registers acquisition/toggle only; no crossbow gameplay is connected.
+        add(definitions, FoodHealingSkillIds.PROTOTYPE_MACHINE_CROSSBOW, null, 0, false, 5);
+        add(definitions, FoodHealingSkillIds.WEAKNESS_EXPLOIT, null, 0, false, 100);
+        add(definitions, FoodHealingSkillIds.PEAK_PERFORMANCE, null, 0, false, 60, 60, 60, 60, 60);
+        add(definitions, FoodHealingSkillIds.CHAIN_ATTACK, null, 0, false, 100);
+        add(definitions, FoodHealingSkillIds.LIFE_STEAL, null, 0, false, 50, 50);
+        add(definitions, FoodHealingSkillIds.SHOT_BOOST, null, 0, false, 50, 50, 50, 50, 50);
+        add(definitions, FoodHealingSkillIds.RECOIL_REDUCTION, null, 0, false, 10);
+        add(definitions, FoodHealingSkillIds.PRECISION_SHOOTING, null, 0, false, 10);
+        add(definitions, FoodHealingSkillIds.RUSH, null, 0, false, 600);
+        add(definitions, FoodHealingSkillIds.AUTO_GUARD, null, 0, false, 100);
+        add(definitions, FoodHealingSkillIds.HEROIC_PROTECTION, null, 0, false, 2000);
+        add(definitions, FoodHealingSkillIds.GUARD_PERFORMANCE, null, 0, false, 50);
+        add(definitions, FoodHealingSkillIds.GUARD_UP, null, 0, false, 50);
+        add(definitions, FoodHealingSkillIds.REFLECTION, null, 0, false, 100);
+        add(definitions, FoodHealingSkillIds.HEALING_SHIELD, null, 0, false, 50);
+        add(definitions, FoodHealingSkillIds.LATENT_BEAST, null, 0, false, 10000);
+        add(definitions, FoodHealingSkillIds.SUPREMACY, null, 0, false, 1000);
+        add(definitions, FoodHealingSkillIds.EVADE_WINDOW, null, 0, false, 100, 100, 100, 100, 100);
         return definitions;
     }
 

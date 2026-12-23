@@ -13,7 +13,8 @@
     "InitialGoalMixin",
     "NativeTerminalMarker",
     "MovementBoundary",
-    "VehicleBoundary"
+    "VehicleBoundary",
+    "UomTimeStopAttackMixin"
   ],
   "client": [
     "ClientInputBridge"

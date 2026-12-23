@@ -13,7 +13,9 @@ import json
 import os
 from pathlib import Path
 import re
+import stat
 import subprocess
+import zlib
 import sys
 import zipfile
 import io
@@ -38,31 +40,110 @@ SAFE_WORDS = {'null', 'none', 'false', 'true', 'redacted', 'placeholder', 'examp
 CLASS = {'SECRET':('A_CRITICAL_SECRET','CRITICAL'), 'ACCOUNT':('B_ACCOUNT_PERSONAL','HIGH'), 'LOCAL':('C_LOCAL_ENVIRONMENT','MEDIUM'), 'NETWORK':('D_NETWORK','MEDIUM'), 'PUBLIC':('E_PUBLIC_PROJECT','INFO')}
 
 def git(repo, *args):
-    p=subprocess.run(['git',*args],cwd=repo,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
-    if p.returncode: raise RuntimeError('Git read operation failed (details suppressed)')
+    env = {**os.environ, "GIT_OPTIONAL_LOCKS": "0", "GIT_NO_LAZY_FETCH": "1",
+           "LC_ALL": "C", "GIT_TERMINAL_PROMPT": "0", "GIT_LITERAL_PATHSPECS": "1"}
+    p = subprocess.run(["git", "--no-optional-locks", *args], cwd=repo, env=env,
+                       stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if p.returncode:
+        raise RuntimeError("Git read failed")
     return p.stdout
 
+
 def sensitive(path):
-    return bool(SENSITIVE.search(path.replace('\\','/')))
+    name = path.replace("\\", "/")
+    parts = name.casefold().split("/")
+    return (bool(SENSITIVE.search(name)) or any(SENSITIVE.fullmatch(p) for p in parts)
+            or any(p in {".git", ".ssh", ".aws", "keychains", "auth-cache",
+                         "launcher_accounts.json", "launcher_accounts_microsoft_store.json",
+                         "login data", "web data", "logins.json"} for p in parts))
+
 
 def safe_path(path):
-    # Filenames can themselves be private. Never echo risky components.
-    path=path.replace('\\','/')
-    if HOME.search(path) or Path(path).is_absolute(): return '<LOCAL_PATH>'
-    path=EMAIL.sub('<PRIVATE_EMAIL>',path)
-    path=UUID.sub('<UUID_REDACTED>',path)
-    if SECRET.search(path): return '<SENSITIVE_PATH>'
-    return path
+    # Do not show a matched token, account identifier or local prefix as a filename.
+    path = path.replace("\\", "/")
+    if HOME.search(path) or Path(path).is_absolute() or ABSOLUTE.search(path):
+        return "<LOCAL_PATH>"
+    if any(rx.search(path) for rx in (SECRET, ASSIGN, BEARER, BASIC, ACCOUNT, ACCOUNT_BARE, HOST)):
+        return "<SENSITIVE_PATH>"
+    path = EMAIL.sub("<PRIVATE_EMAIL>", path)
+    path = UUID.sub("<UUID_REDACTED>", path)
+    path = IP.sub("<ADDRESS>", path)
+    return "".join(c if c.isprintable() else "?" for c in path)
 
-def finding(rule,path,line,kind,blocking=True,**extra):
-    category,severity=CLASS[kind]
-    return dict(rule=rule,path=safe_path(path),line=line,classification=category,severity=severity,blocking=blocking,**extra)
+
+def unsafe_path(name):
+    if not name or name.startswith(("/", "\\")) or "\\" in name or ":" in name:
+        return True
+    for part in name.split("/"):
+        if (not part or part in (".", "..") or part[-1] in " ."
+                or any(ord(c) < 32 or c in '<>"|?*' for c in part)
+                or re.fullmatch(r"(?i)(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?", part)):
+            return True
+    return False
+
+
+def excluded(name):
+    # Match on a path separator, not a filename such as build.gradle.
+    value = name.casefold().rstrip("/") + "/"
+    return value.startswith(PRIVATE_ROOTS)
+
+
+def local_path(repo, name):
+    """Walk each component before reading. Reject parent symlinks and NTFS reparse points."""
+    if unsafe_path(name) or sensitive(name) or excluded(name):
+        raise RuntimeError("disallowed input")
+    item = repo
+    for part in name.split("/"):
+        item = item / part
+        info = item.lstat()
+        if (stat.S_ISLNK(info.st_mode)
+                or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
+            raise RuntimeError("redirected file")
+    if not item.resolve(strict=True).is_relative_to(repo):
+        raise RuntimeError("outside repository")
+    return item
+
+
+def local_bytes(repo, name):
+    item = local_path(repo, name)
+    before = item.stat()
+    if before.st_size > FILE_LIMIT or not stat.S_ISREG(before.st_mode):
+        raise RuntimeError("not a file")
+    with item.open("rb") as handle:
+        if not os.path.samestat(before, os.fstat(handle.fileno())):
+            raise RuntimeError("input changed")
+        data = handle.read(before.st_size + 1)
+    end = item.lstat()
+    if (not os.path.samestat(before, end) or len(data) != end.st_size
+            or before.st_mtime_ns != end.st_mtime_ns):
+        raise RuntimeError("input changed")
+    return data
+
+
+def load_optional(repo, name):
+    try:
+        local_path(repo, name)
+    except FileNotFoundError:
+        return {}
+    return json.loads(local_bytes(repo, name).decode("utf-8-sig"))
+
+
+def finding(rule, path, line, kind, blocking=True, **extra):
+    category, severity = CLASS[kind]
+    return dict(rule=rule, path=safe_path(path), line=line, classification=category,
+                severity=severity, blocking=blocking, **extra)
+
 
 def read_allowlist(repo):
-    p=repo/'tools/privacy_guard_allowlist.json'
-    if not p.exists(): return {}
-    data=json.loads(p.read_text(encoding='utf-8'))
-    return {(v['path'],v['lineSha256']):v['reason'] for v in data['reviewedUuidLines']}
+    data = load_optional(repo, "tools/privacy_guard_allowlist.json")
+    result = {}
+    for v in data.get("reviewedUuidLines", []):
+        if (v["rule"] != "RULE_UUID_REVIEW_REQUIRED" or not v["reason"].strip()
+                or unsafe_path(v["path"]) or not re.fullmatch("[0-9a-f]{64}", v["lineSha256"])):
+            raise ValueError("bad technical approval")
+        result[(v["path"], v["lineSha256"])] = v["reason"]
+    return result
+
 
 def classify_text(text,path,allow=None,known=None):
     allow=allow or {}; known=known or set(); out=[]
@@ -86,8 +167,7 @@ def classify_text(text,path,allow=None,known=None):
             out.append(finding('RULE_ACCOUNT_IDENTIFIER',path,num,'ACCOUNT'))
         if UUID.search(line):
             approved=(path,hashlib.sha256(line.encode('utf-8')).hexdigest()) in allow
-            synthetic=bool(re.search(r'(?i)synthetic(?:[- ]test)? UUID|test-only UUID|deterministic test UUID',line)) and not CONTEXT.search(line)
-            if approved or synthetic:out.append(finding('RULE_REVIEWED_TECHNICAL_UUID',path,num,'PUBLIC',False))
+            if approved:out.append(finding('RULE_REVIEWED_TECHNICAL_UUID',path,num,'PUBLIC',False))
             else:out.append(finding('RULE_UUID_REVIEW_REQUIRED',path,num,'ACCOUNT'))
         for m in IP.finditer(line):
             try: address=ipaddress.ip_address(m.group())
@@ -110,75 +190,324 @@ def discover_identifiers(texts):
     return {v for v in values if v.lower() not in SAFE_WORDS}
 
 def decode(data):
+    if data.startswith((b'\xff\xfe', b'\xfe\xff')):
+        try:
+            return data.decode('utf-16')
+        except UnicodeDecodeError:
+            return None
     if b'\0' in data[:8192]:return None
     try:return data.decode('utf-8-sig')
     except UnicodeDecodeError:return None
 
-def binary_review(data,path,allow):
-    """Bounded metadata/strings inspection, no OCR or decompression of nested Jars."""
-    strings=re.findall(rb'[\x20-\x7e]{8,}',data)
-    out=classify_text('\n'.join(s.decode('ascii') for s in strings),path,allow)
-    if data.startswith(b'PK'):
-        with zipfile.ZipFile(io.BytesIO(data)) as z:
-            for info in z.infolist():
-                out.extend(classify_text(info.filename,path,allow))
-                if info.filename.lower().endswith(('.jar','.zip')):continue
-                if sensitive(info.filename):
-                    out.append(finding('RULE_SENSITIVE_ARCHIVE_ENTRY',path,None,'SECRET'));continue
-                if info.file_size>2_000_000:
-                    out.append(finding('RULE_BINARY_ENTRY_REVIEW_REQUIRED',path,None,'LOCAL'));continue
-                payload=z.read(info)
-                text=decode(payload)
-                if text is None:text='\n'.join(s.decode('ascii') for s in re.findall(rb'[\x20-\x7e]{8,}',payload))
-                out.extend(classify_text(text,path,allow))
+FILE_LIMIT = 256 * 1024 * 1024
+ENTRY_LIMIT = 2_000_000
+TOP_LEVEL_LIMIT = 256_000_000
+NESTED_LIMIT = 128_000_000
+MEMBER_LIMIT = 20_000
+DEPTH_LIMIT = 4
+
+
+def strings(data):
+    return "\n".join(s.decode("ascii") for s in re.findall(rb"[\x20-\x7e]{8,}", data))
+
+
+def archive(name, data):
+    return (name.lower().endswith((".jar", ".zip", ".war", ".ear", ".jmod"))
+            or data.startswith(b"PK") or b"PK\x05\x06" in data[-65557:])
+
+
+def binary_review(data, path, allow):
+    """Inspect the original strings AND archive payloads. No extraction, execution or password."""
+    allow = allow or {}
+    out = []
+    identifiers = set()
+    budget = [MEMBER_LIMIT, TOP_LEVEL_LIMIT, NESTED_LIMIT]
+
+    def report(rule, chain, kind="LOCAL", **detail):
+        out.append(finding(rule, path, None, kind, entry=chain, **detail))
+
+    def review(text, chain, scope, approvals=None):
+        for f in classify_text(text, path, approvals):
+            f.update(entry=chain, scope=scope)
+            out.append(f)
+
+    def walk(raw, label, chain, depth):
+        if not archive(label, raw):
+            review(strings(raw), chain, "strings", allow if not depth else {})
+            return
+        if depth > DEPTH_LIMIT:
+            report("RULE_ARCHIVE_DEPTH", chain)
+            return
+        try:
+            with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                seen = set()
+                review(strings(raw), chain, "archive-strings")
+                for info in z.infolist():
+                    budget[0] -= 1
+                    if budget[0] < 0:
+                        report("RULE_ARCHIVE_COUNT", chain)
+                        return
+                    n = info.orig_filename
+                    item = n[:-1] if n.endswith("/") else n
+                    here = (chain + "!/" if chain else "") + safe_path(n)
+                    if sensitive(item):
+                        report("RULE_SENSITIVE_ARCHIVE_ENTRY", here, "SECRET")
+                        continue
+                    if (n != info.filename or unsafe_path(item) or item.casefold() in seen
+                            or stat.S_ISLNK(info.external_attr >> 16) or info.flag_bits & 1):
+                        report("RULE_UNSAFE_ARCHIVE_ENTRY", here)
+                        continue
+                    seen.add(item.casefold())
+                    review(n, here, "entry-name")
+                    # Keep the per-entry rule. A deep tree must not consume the budget for siblings.
+                    bucket = 1 if depth == 0 else 2
+                    if info.file_size > ENTRY_LIMIT or info.file_size > budget[bucket]:
+                        reason = "member" if info.file_size > ENTRY_LIMIT else "aggregate"
+                        report("RULE_BINARY_ENTRY_REVIEW_REQUIRED", here, limit=reason)
+                        continue
+                    budget[bucket] -= info.file_size
+                    try:
+                        payload = z.read(info)
+                        if len(payload) != info.file_size or (info.is_dir() and payload):
+                            raise ValueError("invalid member")
+                    except (OSError, ValueError, RuntimeError, EOFError, zipfile.BadZipFile, zlib.error):
+                        report("RULE_BINARY_REVIEW_REQUIRED", here)
+                        continue
+                    if info.is_dir():
+                        continue
+                    if archive(n, payload):
+                        walk(payload, n, here, depth + 1)
+                        continue
+                    text = decode(payload)
+                    scope = "member-text" if text is not None else "member-strings"
+                    if text is None:
+                        text = strings(payload)
+                    # No trust by basename. The class, its full binary and line must all match.
+                    member_rules = {}
+                    if n.endswith(".class") and UUID.search(text):
+                        member = "class-sha256/" + n + "/" + sha256(payload)
+                        member_rules = {(path, line): reason for (key, line), reason in allow.items()
+                                        if key == member}
+                    if scope == "member-text" and payload.startswith((b"\xff\xfe", b"\xfe\xff")):
+                        review(strings(payload), here, "member-strings")
+                    if scope == "member-text":
+                        identifiers.update(discover_identifiers([text]))
+                    review(text, here, scope, member_rules)
+        except (OSError, ValueError, RuntimeError, EOFError, zipfile.BadZipFile, zlib.error):
+            report("RULE_BINARY_REVIEW_REQUIRED", chain)
+
+    walk(data, path, "", 0)
+    for f in out:
+        if any(k.casefold() in f.get("entry", "").casefold() for k in identifiers):
+            f["entry"] = "<PERSONAL_PATH>"
     return out
 
-def scan_records(records,allow=None):
-    """records=(path, lazy read callable). Sensitive paths never invoke read."""
-    out=[]; texts=[]; meta=[]; binaries=0
-    for path,reader in records:
-        if sensitive(path):
-            out.append(finding('RULE_SENSITIVE_FILENAME',path,None,'SECRET'));continue
-        if path.startswith(PRIVATE_ROOTS):
-            out.append(finding('RULE_PRIVATE_EVIDENCE_TRACKED',path,None,'LOCAL'));continue
-        out.extend(classify_text(path,path))
-        try:data=reader()
-        except (OSError,RuntimeError):out.append(finding('RULE_UNREADABLE',path,None,'LOCAL'));continue
-        text=decode(data)
-        meta.append(dict(path=safe_path(path),bytes=len(data),text=text is not None))
-        if text is not None:texts.append((path,text))
-        else:
-            binaries+=1
-            try:out.extend(binary_review(data,path,allow))
-            except (ValueError,zipfile.BadZipFile):out.append(finding('RULE_BINARY_REVIEW_REQUIRED',path,None,'LOCAL'))
-    known=discover_identifiers(t for _,t in texts)
-    for path,text in texts:out.extend(classify_text(text,path,allow,known))
-    # Re-scan filename identifiers after context discovery, without exposing names.
-    for path,_ in records:
-        if any(v.lower() in path.lower().split('/')[-1] for v in known):
-            f=finding('RULE_PERSONAL_FILENAME','<REDACTED_FILENAME>',None,'ACCOUNT');out.append(f)
-    for item in out+meta:
-        if any(re.search(r'(?<![\w])'+re.escape(v)+r'(?![\w])',item['path'],re.I) for v in known):
-            item['path']='<PERSONAL_PATH>'
-    return dict(files=len(records),binaryFiles=binaries,findings=out,blocking=sum(v['blocking'] for v in out),inventory=meta)
 
-def working_records(repo,mode,path=None):
-    if mode=='staged':
-        names=git(repo,'diff','--cached','--name-only','--diff-filter=ACMR','-z').decode().split('\0')
-        return [(n,lambda n=n:git(repo,'show',':'+n)) for n in names if n]
-    if mode=='tracked':names=git(repo,'ls-files','-z').decode().split('\0')
-    elif mode=='candidates':names=git(repo,'ls-files','-co','--exclude-standard','-z').decode().split('\0')
+def scan_records(records, allow=None):
+    """records=(relative path, lazy reader). Content is never returned in diagnostics."""
+    records = list(records)
+    out, texts, meta, verified = [], [], [], []
+    binaries = 0
+    for path, reader in records:
+        if sensitive(path):
+            out.append(finding("RULE_SENSITIVE_FILENAME", path, None, "SECRET"))
+            continue
+        if unsafe_path(path) or excluded(path):
+            out.append(finding("RULE_PRIVATE_EVIDENCE_TRACKED", path, None, "LOCAL"))
+            continue
+        out.extend(classify_text(path, path))
+        try:
+            data = reader()
+            if isinstance(data, VerifiedDeletion):
+                # checked_patch proves every '-' line, byte for byte. Scan the payload
+                # without its diff marker (which can hide a match) AND the header.
+                verified.append(dict(path=safe_path(path), origin=data.origin,
+                                     patchBytes=len(data.patch), beforeBytes=len(data.data)))
+                texts.append((path, data.patch.split(b"\n@@ ", 1)[0].decode()))
+                data = data.data
+        except (OSError, RuntimeError, KeyError, ValueError, TypeError, AttributeError):
+            out.append(finding("RULE_UNREADABLE", path, None, "LOCAL"))
+            continue
+        if len(data) > FILE_LIMIT:
+            out.append(finding("RULE_FILE_SIZE_REVIEW_REQUIRED", path, None, "LOCAL"))
+            continue
+        text = None if archive(path, data) else decode(data)
+        if text is not None and data.startswith((b"\xff\xfe", b"\xfe\xff")):
+            out.extend(classify_text(strings(data), path, allow))
+        meta.append(dict(path=safe_path(path), bytes=len(data), text=text is not None))
+        if text is not None:
+            texts.append((path, text))
+        else:
+            binaries += 1
+            out.extend(binary_review(data, path, allow))
+    known = discover_identifiers(t for _, t in texts)
+    for path, text in texts:
+        out.extend(classify_text(text, path, allow, known))
+    for path, _ in records:
+        if any(v.casefold() in path.casefold() for v in known):
+            out.append(finding("RULE_PERSONAL_FILENAME", "<REDACTED_FILENAME>", None, "ACCOUNT"))
+    for item in out + meta + verified:
+        for field in ("path", "entry"):
+            if any(v.casefold() in item.get(field, "").casefold() for v in known):
+                item[field] = "<PERSONAL_PATH>"
+    return dict(files=len(records), binaryFiles=binaries, findings=out,
+                blocking=sum(v["blocking"] for v in out), inventory=meta, verifiedDeletions=verified)
+
+
+PLAN = "tools/privacy_guard_deletions.json"
+
+
+def sha256(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def entries(repo, *args):
+    return set(git(repo, *args, "-z").decode("utf-8").split("\0")) - {""}
+
+
+def index_bytes(repo, path):
+    if unsafe_path(path) or sensitive(path) or excluded(path):
+        raise RuntimeError("invalid index path")
+    raw = git(repo, "ls-files", "--stage", "-z", "--", path)
+    m = re.fullmatch(rb"100(?:644|755) ([0-9a-f]{40}|[0-9a-f]{64}) 0\t" +
+                     re.escape(path.encode()) + rb"\0", raw)
+    if not m:
+        raise RuntimeError("not a regular, unambiguous stage-zero blob")
+    return git(repo, "cat-file", "blob", m[1].decode())
+
+
+
+class VerifiedDeletion:
+    """Every removed line must be recoverable, including a missing final LF."""
+
+    def __init__(self, data, patch, origin):
+        self.data = data
+        self.patch = patch
+        self.origin = origin
+
+
+def checked_patch(path, mode, oid, data, patch):
+    if not data:
+        raise RuntimeError("manual review required")
+    p = path.encode()
+    lines = data.split(b"\n")
+    if data.endswith(b"\n"):
+        lines.pop()
+    count = b"" if len(lines) == 1 else b"," + str(len(lines)).encode()
+    header = [b"diff --git a/" + p + b" b/" + p, b"deleted file mode " + mode,
+              b"index " + oid + b".." + b"0" * len(oid), b"--- a/" + p,
+              b"+++ /dev/null", b"@@ -1" + count + b" +0,0 @@"]
+    expected = b"\n".join(header) + b"\n" + b"".join(b"-" + line + b"\n" for line in lines)
+    if not data.endswith(b"\n"):
+        expected += b"\\ No newline at end of file\n"
+    if patch != expected:
+        raise RuntimeError("different or incomplete deletion patch")
+
+
+def verify_deletion(repo, path, staged, plan):
+    # Called only on lstat ENOENT or a staged deletion. Never fallback for EACCES.
+    if unsafe_path(path) or sensitive(path) or excluded(path):
+        raise RuntimeError("unsafe deletion")
+    try:
+        local_path(repo, path)
+    except FileNotFoundError:
+        pass
     else:
-        p=Path(path).resolve()
-        if not p.is_relative_to(repo):raise RuntimeError('Path must be inside repository')
-        if p.is_dir():
-            names=[x for x in git(repo,'ls-files','-co','--exclude-standard','-z').decode().split('\0') if x and (repo/x).is_relative_to(p)]
-        else:names=[p.relative_to(repo).as_posix()]
-    def read(n):
-        p=repo/n
-        if p.is_symlink():raise RuntimeError('Symlink content is not followed')
-        return p.read_bytes()
-    return [(n,lambda n=n:read(n)) for n in sorted(set(names)-{''})]
+        raise RuntimeError("file still present")
+    origin = git(repo, "rev-parse", "--verify", "HEAD").decode().strip()
+    spec = plan.get("deletions", {}).get(path, {})
+    witnesses = spec.get("successors")
+    if (origin != plan.get("head") or not isinstance(witnesses, dict) or not witnesses
+            or not spec.get("reason", "").strip()):
+        raise RuntimeError("unreviewed deletion")
+    row = git(repo, "ls-tree", "-z", "HEAD", "--", path)
+    m = re.fullmatch(rb"(100(?:644|755)) blob ([a-f0-9]{40}|[a-f0-9]{64})\t" +
+                     re.escape(path.encode()) + rb"\0", row)
+    if not m:
+        raise RuntimeError("invalid base")
+    mode, oid = m.groups()
+    idx = git(repo, "ls-files", "--stage", "-z", "--", path)
+    if staged:
+        if idx:
+            raise RuntimeError("staged path still indexed")
+    else:
+        label = git(repo, "ls-files", "-v", "-z", "--", path)
+        deleted = git(repo, "ls-files", "--deleted", "-z", "--", path)
+        if (idx != mode + b" " + oid + b" 0\t" + path.encode() + b"\0"
+                or label != b"H " + path.encode() + b"\0"
+                or deleted != path.encode() + b"\0"):
+            raise RuntimeError("unverified working tree deletion")
+    old = git(repo, "cat-file", "blob", oid.decode())
+    if spec.get("sha256") != sha256(old):
+        raise RuntimeError("different prior file")
+    diff = git(repo, "diff", *(["--cached"] if staged else []), "--no-ext-diff", "--no-textconv",
+               "--no-renames", "--full-index", "--no-color", "--no-indent-heuristic",
+               "--src-prefix=a/", "--dst-prefix=b/", "--text", "--", path)
+    checked_patch(path, mode, oid, old, diff)
+    for other, expected in witnesses.items():
+        actual = index_bytes(repo, other) if staged else local_bytes(repo, other)
+        if not actual or sha256(actual) != expected:
+            raise RuntimeError("different successor")
+    return VerifiedDeletion(old, diff, "index" if staged else "worktree")
+
+
+def working_records(repo, mode, path=None):
+    def staged_names():
+        return entries(repo, "diff", "--cached", "--no-ext-diff", "--no-textconv",
+                       "--no-renames", "--name-only", "--diff-filter=D")
+
+    removed = staged_names()
+    if mode == "staged":
+        names = entries(repo, "diff", "--cached", "--no-ext-diff", "--no-textconv",
+                        "--no-renames", "--name-only")
+    elif mode == "tracked":
+        names = entries(repo, "ls-files") | removed
+    else:
+        names = entries(repo, "ls-files", "-co", "--exclude-standard") | removed
+        if mode == "path":
+            # Keep the original components, even if a link would resolve back inside.
+            item = Path(path)
+            if ".." in item.parts:
+                raise RuntimeError("parent component")
+            rel = item.absolute().relative_to(repo)
+            if rel.parts:
+                key = rel.as_posix()
+                try:
+                    folder = local_path(repo, key).is_dir()
+                except FileNotFoundError:
+                    folder = False
+                if folder:
+                    names = {n for n in names if n.startswith(key + "/")}
+                else:
+                    names = {key}
+                if not names:
+                    raise RuntimeError("empty or ignored input")
+
+    pending = None
+    indexed = None
+
+    def deletion(n, staged):
+        nonlocal pending, indexed
+        if staged:
+            if indexed is None:
+                indexed = json.loads(index_bytes(repo, PLAN).decode("utf-8-sig"))
+            return verify_deletion(repo, n, True, indexed)
+        if pending is None:
+            pending = load_optional(repo, PLAN)
+        return verify_deletion(repo, n, False, pending)
+
+    def reader(n):
+        if n in removed:
+            return deletion(n, True)
+        if mode == "staged":
+            return index_bytes(repo, n)
+        try:
+            return local_bytes(repo, n)
+        except FileNotFoundError:
+            return deletion(n, False)
+
+    return [(n, lambda n=n: reader(n)) for n in sorted(names)]
+
 
 def self_test():
     # Entirely synthetic values assembled at runtime, never reported.
@@ -226,8 +555,10 @@ def self_test():
                   ('bare_account','Minecraft account'+': SyntheticPlayer',True),
                   ('regex_code_not_path','I:'+chr(92)+chr(34)+'Max Level',False),
                   ('internal_token_word','String accessToken; long sequenceToken = 12;',False)])
+    cases.append(('unreviewed_test_label', 'synthetic test-only UUID '+uuid, True))
     for name,text,want in cases:
-        actual=any(v['blocking'] for v in classify_text(text,'fixture.txt'))
+        approvals = {('fixture.txt',sha256(text.encode())):'this test only'} if name=='synthetic_uuid' else {}
+        actual=any(v['blocking'] for v in classify_text(text,'fixture.txt',approvals))
         results.append(dict(case=name,passed=actual==want,expectedBlocking=want))
     calls=[]
     def never_read():calls.append(True);raise AssertionError('Sensitive content was read')
@@ -256,7 +587,13 @@ def main():
         else:
             repo=Path(git(Path.cwd(),'rev-parse','--show-toplevel').decode().strip()).resolve()
             mode='tracked' if args.tracked else 'staged' if args.staged else 'candidates' if args.candidates else 'path'
-            result=scan_records(working_records(repo,mode,args.path),read_allowlist(repo));result['mode']=mode
+            allowed = read_allowlist(repo)
+            if mode == 'staged' and allowed:
+                key = 'tools/privacy_guard_allowlist.json'
+                if key not in entries(repo, 'ls-files') or index_bytes(repo, key) != local_bytes(repo, key):
+                    allowed = {}
+            result = scan_records(working_records(repo, mode, args.path), allowed)
+            result['mode'] = mode
         result['status']='PASS' if result['blocking']==0 else 'BLOCKED'
         if args.json:print(json.dumps(result,ensure_ascii=False,indent=2))
         else:
@@ -264,8 +601,10 @@ def main():
             for v in result.get('findings',[]):
                 if v['blocking']:print(f"{v['rule']} {v['path']}:{v['line']} {v['severity']}")
         return int(result['blocking']>0)
-    except (RuntimeError,OSError,ValueError):
-        print('privacy_guard: BLOCKED; input/read failure (details suppressed)')
+    except (RuntimeError, OSError, ValueError, KeyError, TypeError, AttributeError):
+        failure = dict(status='BLOCKED', blocking=1, files=0, findings=[
+            finding('RULE_SCOPE_OR_POLICY_UNREADABLE', '<INPUT>', None, 'LOCAL')])
+        print(json.dumps(failure) if args.json else 'privacy_guard: BLOCKED, input/read failure')
         return 1
 
 if __name__=='__main__':sys.exit(main())

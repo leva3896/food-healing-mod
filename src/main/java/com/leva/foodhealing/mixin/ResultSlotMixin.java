@@ -16,6 +16,10 @@ public abstract class ResultSlotMixin implements FoodProductionResultSlotExtensi
     @Unique
     private ItemStack foodhealing$craftingOverflow = ItemStack.EMPTY;
 
+    @Unique private long foodhealing$batchCount;
+    public long foodhealing$batch() { return foodhealing$batchCount; }
+    public void foodhealing$setBatch(long count) { foodhealing$batchCount = count; }
+
     @Override
     public void foodhealing$setCraftingOverflow(ItemStack overflow) {
         foodhealing$craftingOverflow = overflow.copy();

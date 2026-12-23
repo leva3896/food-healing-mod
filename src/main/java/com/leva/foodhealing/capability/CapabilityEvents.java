@@ -40,6 +40,11 @@ public class CapabilityEvents {
         event.getOriginal().getCapability(ShokugiProvider.SHOKUGI_CAPA).ifPresent(oldData -> {
             event.getEntity().getCapability(ShokugiProvider.SHOKUGI_CAPA).ifPresent(newData -> {
                 newData.copyFrom(oldData);
+                if (event.isWasDeath()) {
+                    newData.setGuardCount(0);
+                    newData.setRushCount(0);
+                    newData.setGuardUntil(0);
+                }
                 FoodHealingBaseStats.rebuildOwnedModifiers(event.getEntity(), newData);
             });
         });
@@ -67,6 +72,9 @@ public class CapabilityEvents {
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         rebuildOwnedModifiers(event.getEntity());
         syncToClient(event.getEntity());
+        if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) {
+            com.leva.foodhealing.network.TutorialChannel.sendStatus(player);
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

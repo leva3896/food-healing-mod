@@ -13,7 +13,16 @@ public final class FoodHealingBaseStatIds {
     public static final String BASE_OUTGOING_DAMAGE = id("base_outgoing_damage");
     public static final String TACZ_BASE_OUTGOING_DAMAGE = id("tacz_base_outgoing_damage");
 
-    public static final Set<String> ALL = Set.of(
+    public static final String CRITICAL_EYE = id("critical_eye");
+    public static final String CRITICAL_BOOST = id("critical_boost");
+
+    public static final String GLUTTONY = id("gluttony");
+    public static final String INDUSTRIAL_YIELD = id("industrial_yield");
+
+    public static final Set<String> ALL = allIds();
+
+    private static Set<String> allIds() {
+        var ids = new java.util.HashSet<>(Set.of(
             BASE_DEFENSE,
             BASE_DAMAGE_REDUCTION_LINEAR,
             BASE_DAMAGE_REDUCTION_TRANSCENDENCE,
@@ -22,7 +31,10 @@ public final class FoodHealingBaseStatIds {
             BASE_MAX_HEALTH,
             RECOVERY_MULTIPLIER,
             BASE_OUTGOING_DAMAGE,
-            TACZ_BASE_OUTGOING_DAMAGE);
+            TACZ_BASE_OUTGOING_DAMAGE));
+        for (var stat : AdvancedSkills.STATS) if (stat.available()) ids.add(stat.id());
+        return Set.copyOf(ids);
+    }
 
     private FoodHealingBaseStatIds() {
     }

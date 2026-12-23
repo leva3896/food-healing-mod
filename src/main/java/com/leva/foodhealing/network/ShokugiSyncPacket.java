@@ -37,7 +37,11 @@ public class ShokugiSyncPacket {
             if (Minecraft.getInstance().player != null) {
                 ClientFoodHealingState.setLevelUpRequirement(data.getLong(SYNCED_REQUIREMENT_KEY));
                 Minecraft.getInstance().player.getCapability(ShokugiProvider.SHOKUGI_CAPA)
-                        .ifPresent(cap -> cap.deserializeNBT(data));
+                        .ifPresent(cap -> {
+                            boolean previous = cap.isDodgeEnabled();
+                            cap.deserializeNBT(data);
+                            if (previous != cap.isDodgeEnabled()) com.leva.foodhealing.client.ClientDodge.resetInput();
+                        });
             }
         });
         context.setPacketHandled(true);

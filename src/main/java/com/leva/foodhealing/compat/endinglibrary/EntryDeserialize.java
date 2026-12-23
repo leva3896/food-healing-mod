@@ -16,6 +16,7 @@ public final class EntryDeserialize {
  public static void head(EndingLibraryLivingCapability cap,CompoundTag tag){
   if(!(cap.getEntity() instanceof LivingEntity e)||!(e.level() instanceof ServerLevel l))return;
   Kind k=classify(tag);boolean before=inertContext(e,l)&&!processing(l);Frame f=new Frame(e,l,AuthorityContext.of(l),Thread.currentThread(),k,k==Kind.ZERO||k==Kind.POSITIVE?tag.getInt("TimeStopCount"):0,cap.getTimeStopCount(),before);
+  var q=f.context().quarantine;if(q!=null&&(q.source==e||k==Kind.POSITIVE||k==Kind.MALFORMED))q.fail("additional-deserialize");
   if(f.context().deserializing.put(cap,f)!=null)TerminalWitnessBridge.fault(l,"deserialize-nesting");
   if(!(k==Kind.ABSENT||k==Kind.ZERO)||f.pre()!=0||!before){loss++;TerminalWitnessBridge.fault(l,"deserialize-provenance-loss:"+k);}
 
@@ -26,6 +27,7 @@ public final class EntryDeserialize {
   var e=f.entity();boolean identity=e==cap.getEntity()&&e.level()==f.level()&&e.getServer()==f.context().server&&Thread.currentThread()==f.thread()&&AuthorityContext.of(f.level())==f.context();int post=cap.getTimeStopCount();
   boolean safe=inertDecision(f.kind(),f.pre(),post,f.inertBefore(),inertContext(e,f.level()),identity);
   if(safe)inert++;else if((f.kind()==Kind.ABSENT||f.kind()==Kind.ZERO)||!identity||(f.kind()==Kind.POSITIVE&&post!=f.value())){loss++;TerminalWitnessBridge.fault(f.level(),"deserialize-post-inconsistent");}
+  ResumeQuarantine.loaded(f,identity,post);
 
  }
  public static void serverEnd(ServerLevel l){for(var it=AuthorityContext.of(l).deserializing.entrySet().iterator();it.hasNext();){var x=it.next();if(x.getValue().context()==AuthorityContext.of(l)){TerminalWitnessBridge.fault(l,"deserialize-return-missing");it.remove();}}}

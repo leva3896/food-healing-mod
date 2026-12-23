@@ -25,6 +25,9 @@ public final class FoodHealingCommands {
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
         dispatcher.register(Commands.literal("foodhealing")
+                .then(Commands.literal("food")
+                        .executes(ctx -> com.leva.foodhealing.production.PreparedFood.inspect(ctx.getSource().getPlayerOrException(), false))
+                        .then(Commands.literal("claim").executes(ctx -> com.leva.foodhealing.production.PreparedFood.inspect(ctx.getSource().getPlayerOrException(), true))))
                 .then(Commands.literal("syokugi")
                         .then(Commands.literal("level").executes(FoodHealingCommands::executeLevel))
                         .then(Commands.literal("count").executes(FoodHealingCommands::executeCount))

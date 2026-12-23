@@ -1,9 +1,11 @@
 package com.leva.foodhealing;
 
 import com.leva.foodhealing.capability.IShokugiData;
+import com.leva.foodhealing.critical.CriticalCombat;
 import com.leva.foodhealing.capability.ShokugiProvider;
 import com.leva.foodhealing.compat.LegacyProjectileCompat;
 import com.leva.foodhealing.compat.SuperbWarfareCompat;
+import com.leva.foodhealing.compat.TaczAmmoCompatibility;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -21,15 +23,33 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 public final class DamageEventHandler {
     private static final ThreadLocal<Boolean> IS_PURSUIT = ThreadLocal.withInitial(() -> false);
 
+    private record TerminalOwner(LivingEntity victim, net.minecraft.world.damagesource.DamageSource source) {}
+    private static final ThreadLocal<TerminalOwner> OUTER_TERMINAL = new ThreadLocal<>();
+
+    public static boolean outerFinishesDeath(LivingEntity victim, net.minecraft.world.damagesource.DamageSource source) {
+        var owner = OUTER_TERMINAL.get();
+        return owner != null && owner.victim == victim && owner.source == source && victim.isDeadOrDying();
+    }
+
     private DamageEventHandler() {
     }
 
+    /** Read-only transaction identity for the exact optional UOM bridge. */
+    public static boolean isPursuitDamageTransaction() { return IS_PURSUIT.get(); }
+
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onLivingHurt(LivingHurtEvent event) {
-        if (event.getEntity().level().isClientSide() || IS_PURSUIT.get()) {
+        if (com.leva.foodhealing.guard.AdvancedDefense.reflected(event.getSource()) || event.getEntity().level().isClientSide() || IS_PURSUIT.get()) {
             return;
         }
+        if (!Float.isFinite(event.getAmount())) {
+            CriticalCombat.allowLink(event.getEntity(), event.getSource(), event.getAmount());
+        }
         if (!(event.getSource().getEntity() instanceof Player player)) {
+            if (event.getAmount()>0 && com.leva.foodhealing.combat.ProjectileAttribution.empowered(
+                    event.getEntity(), event.getSource())) {
+                event.setAmount(FoodHealingBaseStats.multiplyPositiveDamage(event.getAmount(),SkillTuning.SUPREMACY_DAMAGE));
+            }
             return;
         }
 
@@ -48,11 +68,11 @@ public final class DamageEventHandler {
             if (LegacyProjectileCompat.isFromOptionalMod(directEntity, "tacz")) {
                 amount = FoodHealingBaseStats.multiplyPositiveDamage(
                         amount, FoodHealingBaseStats.taczDamageMultiplier(data));
-                int ammoSkillLevel = FoodHealingSkills.getEnabledLevel(
-                        data, FoodHealingSkillIds.TACZ_AMMO_CONSERVATION);
+                int ammoSkillLevel = player instanceof ServerPlayer && TaczAmmoCompatibility.supported()
+                        ? TaczAmmoCompatibility.canonicalLevel(data) : 0;
                 if (ammoSkillLevel > 0) {
                     amount = FoodHealingBaseStats.multiplyPositiveDamage(
-                            amount, 1.0D + Math.min(10, ammoSkillLevel) * 0.05D);
+                            amount, 1.0D + ammoSkillLevel * 0.05D);
                 }
             }
 
@@ -65,6 +85,11 @@ public final class DamageEventHandler {
 
             amount = FoodHealingBaseStats.multiplyPositiveDamage(
                     amount, HeroicsController.outgoingMultiplier(player, data));
+            // Linked attacks reuse the committed amount through IS_PURSUIT above.
+            // A cost paid to use an item (e.g. The Needle) may name its own user as the source.
+            if (player != event.getEntity() && player.isAlive() && !player.isRemoved()
+                    && Supremacy.eligible(data, player.getFoodData().getFoodLevel()))
+                amount = FoodHealingBaseStats.multiplyPositiveDamage(amount, SkillTuning.SUPREMACY_DAMAGE);
             event.setAmount(amount);
         });
     }
@@ -76,6 +101,9 @@ public final class DamageEventHandler {
             return;
         }
 
+        // Sample before the existing player-side damage multipliers. Do not
+        // cancel the hit or alter any other mod's absorption, source or totem.
+        boolean link = CriticalCombat.allowLink(entity, event.getSource(), event.getAmount());
         if (entity instanceof Player player) {
             player.getCapability(ShokugiProvider.SHOKUGI_CAPA).ifPresent(data -> {
                 if (FoodHealingSkills.isEnabled(data, FoodHealingSkillIds.ACROBATICS)
@@ -113,11 +141,13 @@ public final class DamageEventHandler {
             });
         }
 
-        if (!event.isCanceled() && !IS_PURSUIT.get() && event.getSource().getEntity() instanceof Player attacker) {
+        if (link && !event.isCanceled() && !com.leva.foodhealing.guard.AdvancedDefense.reflected(event.getSource())
+                && !IS_PURSUIT.get() && !CriticalCombat.captureRepeatDamage(entity, event.getSource(), event.getAmount())
+                && event.getSource().getEntity() instanceof Player attacker) {
             attacker.getCapability(ShokugiProvider.SHOKUGI_CAPA).ifPresent(data -> {
                 int hits = FoodHealingSkills.getEnabledLevel(data, FoodHealingSkillIds.PURSUIT);
                 if (hits > 0) {
-                    applyPursuitHits(entity, event, Math.min(9, hits));
+                    repeat(entity, event.getSource(), event.getAmount(), Math.min(9, hits), true);
                 }
             });
         }
@@ -155,19 +185,29 @@ public final class DamageEventHandler {
         }
     }
 
-    private static void applyPursuitHits(LivingEntity target, LivingDamageEvent originalEvent, int hits) {
-        float pursuitDamage = originalEvent.getAmount();
+    public static int repeat(LivingEntity target, net.minecraft.world.damagesource.DamageSource source, float pursuitDamage, int hits, boolean inNativeDamage) {
+        if (IS_PURSUIT.get() || !(pursuitDamage > 0) || !Float.isFinite(pursuitDamage)) return 0;
+        int landed = 0;
+        var accessor = (com.leva.foodhealing.mixin.RushHurtAccess)target;
+        float previousHurt = accessor.foodhealing$getLastHurt();
         int originalInvulnerableTime = target.invulnerableTime;
+        if (inNativeDamage) OUTER_TERMINAL.set(new TerminalOwner(target, source));
         IS_PURSUIT.set(true);
         try {
             for (int i = 0; i < hits && target.isAlive(); i++) {
+                if (!CriticalCombat.allowLink(target, source, pursuitDamage)) break;
                 target.invulnerableTime = 0;
-                target.hurt(originalEvent.getSource(), pursuitDamage);
+                float hp = target.getHealth(), absorption = target.getAbsorptionAmount();
+                if (target.hurt(source, pursuitDamage) && (target.getHealth() < hp || target.getAbsorptionAmount() < absorption))
+                    landed++;
             }
         } finally {
             target.invulnerableTime = originalInvulnerableTime;
-            IS_PURSUIT.set(false);
+            accessor.foodhealing$setLastHurt(previousHurt);
+            IS_PURSUIT.remove();
+            OUTER_TERMINAL.remove();
         }
+        return landed;
     }
 
     private static double kongoDamageRemaining(Player player, IShokugiData data, LivingDamageEvent event) {

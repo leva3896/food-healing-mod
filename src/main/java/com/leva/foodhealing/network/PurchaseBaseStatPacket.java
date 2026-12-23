@@ -13,6 +13,7 @@ import java.util.function.Supplier;
 public record PurchaseBaseStatPacket(String statId, long expectedPurchases) {
     public PurchaseBaseStatPacket(FriendlyByteBuf buffer) {
         this(buffer.readUtf(128), buffer.readVarLong());
+        ServerboundAction.requireEnd(buffer);
     }
 
     public void encode(FriendlyByteBuf buffer) {
@@ -21,7 +22,7 @@ public record PurchaseBaseStatPacket(String statId, long expectedPurchases) {
     }
 
     public void handle(Supplier<NetworkEvent.Context> contextSupplier) {
-        ServerPlayer player = contextSupplier.get().getSender();
+        ServerPlayer player = ServerboundAction.currentSender(contextSupplier.get());
         if (player == null) {
             return;
         }
@@ -29,6 +30,10 @@ public record PurchaseBaseStatPacket(String statId, long expectedPurchases) {
             FoodHealingBaseStats.PurchaseResult result = FoodHealingBaseStats.tryPurchase(
                     data, statId, expectedPurchases);
             if (result == FoodHealingBaseStats.PurchaseResult.SUCCESS) {
+                if (statId.equals("foodhealing:steadfast_stance") && expectedPurchases == 0
+                        && data.guardUntil() > player.level().getGameTime()) {
+                    data.setGuardUntil(com.leva.foodhealing.CombatStats.deadline(data.guardUntil(), 2400));
+                }
                 FoodHealingBaseStats.rebuildOwnedModifiers(player, data);
             }
             player.sendSystemMessage(PurchaseMessages.stat(result, statId).copy()

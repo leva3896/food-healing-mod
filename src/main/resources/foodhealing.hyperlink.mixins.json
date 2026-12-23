@@ -1,0 +1,27 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.leva.foodhealing.mixin.hyperlink",
+  "compatibilityLevel": "JAVA_17",
+  "plugin": "com.leva.foodhealing.compat.hyperlink.FumetsuPlugin",
+  "mixins": [
+    "FumetsuHitMixin",
+    "FumetsuSkullContactMixin",
+    "FumetsuLivingMixin",
+    "FumetsuDataMixin",
+    "FumetsuVanillaWriterMixin",
+    "terminal.FumetsuNativeDeathAccessMixin",
+    "terminal.FumetsuNativeRemovalAccessMixin",
+    "terminal.FumetsuTerminalLifecycleMixin",
+    "terminal.FumetsuTerminalRemovalMixin",
+    "terminal.FumetsuTerminalMarker",
+    "terminal.FumetsuLevelRootsMixin",
+    "terminal.FumetsuManagerRootsMixin",
+    "terminal.FumetsuLookupRootsMixin",
+    "terminal.FumetsuTrackingRootsMixin",
+    "terminal.FumetsuWrapperRootsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

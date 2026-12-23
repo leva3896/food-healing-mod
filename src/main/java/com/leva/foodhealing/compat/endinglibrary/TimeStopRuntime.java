@@ -21,6 +21,7 @@ public final class TimeStopRuntime {
         var c=AuthorityContext.of(server); if(c.closed)return;
         for(var l:server.getAllLevels()){InitialStart.serverEnd(l);EntryDeserialize.serverEnd(l);Ownership.reconcile(l);}
         c.engine.serverEnd();
+        ResumeQuarantine.serverEnd(c);
         for(var p:server.getPlayerList().getPlayers())SessionRegistry.tick(p);
     }
 }

@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.leva.foodhealing.mixin.sophisticated",
+  "compatibilityLevel": "JAVA_17",
+  "plugin": "com.leva.foodhealing.compat.SophisticatedFeedingPlugin",
+  "mixins": ["FeedingUpgradeMixin"],
+  "injectors": {"defaultRequire": 1}
+}

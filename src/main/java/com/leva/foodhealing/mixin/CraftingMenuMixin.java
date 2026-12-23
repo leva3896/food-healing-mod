@@ -31,7 +31,15 @@ public abstract class CraftingMenuMixin {
         FoodProductionTransactions.CraftingResultPlan plan =
                 FoodProductionTransactions.planPersonalCraftingResult(player, result);
         if (menu.getSlot(0) instanceof FoodProductionResultSlotExtension extension) {
-            extension.foodhealing$setCraftingOverflow(plan.overflow());
+            long rank = com.leva.foodhealing.production.MassProduction.personal(player);
+            boolean boosted = rank > 0 && !result.isEmpty() && result.getFoodProperties(player) != null;
+            long original = (long)plan.displayedResult().getCount() + plan.overflow().getCount();
+            long total = boosted ? com.leva.foodhealing.production.MassProduction.portions((int)original, rank) : 0;
+            if (boosted && total > result.getMaxStackSize() && extension.foodhealing$batch() != total)
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.foodhealing.batch_count", total), true);
+            extension.foodhealing$setBatch(total);
+            extension.foodhealing$setCraftingOverflow(boosted ? ItemStack.EMPTY : plan.overflow());
+            if (boosted) return result.copyWithCount((int)Math.min(total, result.getMaxStackSize()));
         }
         return plan.displayedResult();
     }

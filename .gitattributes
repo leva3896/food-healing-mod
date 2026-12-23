@@ -3,3 +3,9 @@
 # are changed when only line endings change.
 src/generated/**/.cache/cache text eol=lf
 src/generated/**/*.json text eol=lf
+
+# Keep exact production bytes and the Windows launcher on checkout.
+src/main/** -text
+gradlew.bat -text
+*.jar binary
+*.png binary

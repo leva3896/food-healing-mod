@@ -16,11 +16,17 @@ import java.util.UUID;
 public final class SatisfactionTransactions {
     private static final long DECISION_TTL_TICKS = 20L * 20L;
     private static final Map<UUID, ServerDecision> DECISIONS = new HashMap<>();
+    private static final ThreadLocal<AutoFoodUse> AUTO_USE = new ThreadLocal<>();
 
     private SatisfactionTransactions() {
     }
 
     public static void beginFoodUse(ServerPlayer player, ItemStack stack) {
+        AutoFoodUse scoped = AUTO_USE.get();
+        if (scoped != null && scoped.player == player && scoped.source == stack) {
+            scoped.preserve();
+            return;
+        }
         cleanupExpired(player.level().getGameTime());
         boolean preserve = shouldPreserve(player);
         ItemStack expectedStack = stack.copy();
@@ -53,6 +59,46 @@ public final class SatisfactionTransactions {
 
     public static void clearAll() {
         DECISIONS.clear();
+    }
+
+    /** A synchronous native feeder invocation; leaves any manual decision and prediction alone. */
+    public static AutoFoodUse autoFoodUse(ServerPlayer player, ItemStack source) {
+        return new AutoFoodUse(player, source);
+    }
+
+    public static final class AutoFoodUse implements AutoCloseable {
+        private final ServerPlayer player;
+        private final ItemStack source;
+        private final AutoFoodUse previous;
+        private boolean decided;
+        private boolean preserve;
+        private boolean closed;
+
+        private AutoFoodUse(ServerPlayer player, ItemStack source) {
+            if (player.getServer() == null || !player.getServer().isSameThread())
+                throw new IllegalStateException("Auto food decisions require the server thread");
+            this.player = player;
+            this.source = source;
+            previous = AUTO_USE.get();
+            AUTO_USE.set(this);
+        }
+
+        public boolean preserve() {
+            if (closed || AUTO_USE.get() != this)
+                throw new IllegalStateException("Auto food decision outside its invocation");
+            if (!decided) {
+                preserve = shouldPreserve(player);
+                decided = true;
+            }
+            return preserve;
+        }
+
+        @Override public void close() {
+            if (closed || AUTO_USE.get() != this)
+                throw new IllegalStateException("Unbalanced auto food invocation");
+            closed = true;
+            if (previous == null) AUTO_USE.remove(); else AUTO_USE.set(previous);
+        }
     }
 
     private static boolean shouldPreserve(ServerPlayer player) {

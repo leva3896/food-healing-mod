@@ -33,6 +33,7 @@ public final class PurchaseMessages {
             case OPTIONAL_MOD_MISSING -> FoodHealingBaseStatIds.TACZ_BASE_OUTGOING_DAMAGE.equals(statId)
                     ? "message.foodhealing.tacz_base_required" : "message.foodhealing.high_difficulty_required";
             case STALE_REQUEST -> "message.foodhealing.stat.stale";
+            case LOCKED -> "gui.foodhealing.advanced.requires";
             case NUMERIC_LIMIT -> "message.foodhealing.stat.limit";
             default -> "message.foodhealing.stat.unknown";
         };

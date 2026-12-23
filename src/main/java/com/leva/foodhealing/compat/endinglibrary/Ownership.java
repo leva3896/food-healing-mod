@@ -61,6 +61,7 @@ public final class Ownership {
  }
  public static void beforeUse(boolean enable,LivingEntity e,boolean reset,int duration){
   if(!enabled||!(e.level() instanceof ServerLevel l))return;
+  ResumeQuarantine.use(enable,e);
   if(AuthorityContext.of(l).closed){unknown(l,"closed-authority-context");return;}reconcile(l);var live=loaded(l);State s=state(l);
   var f=new Frame(enable,e,reset,duration,global(),stopped(l),TimeStopEntityData.getTimeStopCount(e),live.keySet().stream().anyMatch(x->!x.equals(e.getUUID())),snapshot(l));
   calls(l).push(f);
@@ -80,6 +81,7 @@ public final class Ownership {
   Entity entity=cap.getEntity();
   if(!(entity instanceof LivingEntity e)||!(e.level() instanceof ServerLevel l))return;
   int old=cap.getTimeStopCount();State s=state(l);
+  ResumeQuarantine.mutation(e,old,value);
   if(InitialStart.countHead(cap,value))return;
   // EndingLibrary's native logout callback writes zero even for a non-source player.
   // This no-op changes neither UNKNOWN nor any authority; tracked/positive writes stay strict.
@@ -93,6 +95,7 @@ public final class Ownership {
  }
  public static void lifecycle(Entity e,String reason){
   if(!enabled || !(e.level() instanceof ServerLevel l))return;
+  ResumeQuarantine.lifecycle(e);
   if(e instanceof ServerPlayer p) SessionRegistry.revoke(p,reason);
   if(e instanceof LivingEntity x&&(TimeStopEntityData.getTimeStopCount(x)>0||state(l).origins.containsKey(e.getUUID())))unknown(l,reason);
 

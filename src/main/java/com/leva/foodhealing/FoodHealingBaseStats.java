@@ -37,10 +37,11 @@ public final class FoodHealingBaseStats {
 
     static PurchaseResult tryPurchase(IShokugiData data, String statId, long expectedPurchases,
                                       Predicate<String> modLoaded) {
-        Long cost = COSTS.get(statId);
-        if (cost == null) {
+        long cost = cost(statId, expectedPurchases);
+        if (cost == 0) {
             return PurchaseResult.UNKNOWN_STAT;
         }
+        if (FoodHealingSkills.advancedStat(statId) && !FoodHealingSkills.advancedUnlocked(data)) return PurchaseResult.LOCKED;
         if (!isAvailable(statId, modLoaded)) {
             return PurchaseResult.OPTIONAL_MOD_MISSING;
         }
@@ -74,6 +75,12 @@ public final class FoodHealingBaseStats {
     }
 
     public static long cost(String statId) {
+        return cost(statId, 0);
+    }
+
+    public static long cost(String statId, long purchased) {
+        var stat = AdvancedSkills.findStat(statId);
+        if (stat != null) return stat.available() ? stat.nextCost(purchased) : 0L;
         return COSTS.getOrDefault(statId, 0L);
     }
 
@@ -220,6 +227,7 @@ public final class FoodHealingBaseStats {
     public enum PurchaseResult {
         SUCCESS,
         UNKNOWN_STAT,
+        LOCKED,
         INSUFFICIENT_SP,
         OPTIONAL_MOD_MISSING,
         NUMERIC_LIMIT,

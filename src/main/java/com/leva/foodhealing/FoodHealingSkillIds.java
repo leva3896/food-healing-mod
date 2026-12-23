@@ -32,8 +32,30 @@ public final class FoodHealingSkillIds {
     public static final String TRUTH_MASTERY = id("truth_mastery");
     public static final String TACZ_AMMO_CONSERVATION = id("tacz_ammo_conservation");
 
+    public static final String PROTOTYPE_MACHINE_CROSSBOW = id("prototype_machine_crossbow");
+
     public static final String QUARRYING = id("quarrying");
     public static final String IMMOVABLE_MASTERY = id("immovable_mastery");
+
+    public static final String WEAKNESS_EXPLOIT = id("weakness_exploit");
+
+    public static final String PEAK_PERFORMANCE = id("peak_performance");
+    public static final String CHAIN_ATTACK = id("chain_attack");
+    public static final String LIFE_STEAL = id("life_steal");
+    public static final String SHOT_BOOST = id("shot_boost");
+    public static final String RECOIL_REDUCTION = id("recoil_reduction");
+    public static final String RUSH = id("rush");
+    public static final String AUTO_GUARD = id("auto_guard");
+    public static final String HEROIC_PROTECTION = id("heroic_protection");
+    public static final String GUARD_PERFORMANCE = id("guard_performance");
+    public static final String GUARD_UP = id("guard_up");
+    public static final String REFLECTION = id("reflection");
+    public static final String HEALING_SHIELD = id("healing_shield");
+    public static final String LATENT_BEAST = id("latent_beast");
+    public static final String PRECISION_SHOOTING = id("precision_shooting");
+
+    public static final String SUPREMACY = id("supremacy");
+    public static final String EVADE_WINDOW = id("evade_window");
 
     private static final Map<String, String> ALIASES = createAliases();
 

@@ -11,6 +11,13 @@ public final class FoodHealingKeyMappings {
             GLFW.GLFW_KEY_S,
             "key.categories.foodhealing");
 
+    public static final KeyMapping TOGGLE_SP_HUD = new KeyMapping(
+            "key.foodhealing.toggle_sp_hud", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN,
+            "key.categories.foodhealing");
+    public static final KeyMapping TOGGLE_HP_HUD = new KeyMapping(
+            "key.foodhealing.toggle_hp_hud", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN,
+            "key.categories.foodhealing");
+
     private FoodHealingKeyMappings() {
     }
 }

@@ -10,7 +10,10 @@ import java.util.*;
 public final class AuthorityContext {
     final MinecraftServer server;
     final IdentityHashMap<ServerLevel, Ownership.State> states = new IdentityHashMap<>();
-    final TerminalWitness engine = new TerminalWitness();
+    TerminalWitness engine = new TerminalWitness();
+    ResumeQuarantine quarantine;
+    Map<String,Object> retiredFault = Map.of();
+    long generation;
     final Deque<Ownership.Frame> calls = new ArrayDeque<>();
     final IdentityHashMap<EndingLibraryLivingCapability, EntryDeserialize.Frame> deserializing = new IdentityHashMap<>();
     final IdentityHashMap<ServerPlayer, SessionRegistry.Session> sessions = new IdentityHashMap<>();
@@ -25,6 +28,7 @@ public final class AuthorityContext {
         var c = of(server);
         for (var session : new ArrayList<>(c.sessions.values())) SessionRegistry.revoke(session.player, "server-close");
         c.closed = true;
+        c.quarantine = null;
         c.states.clear(); c.calls.clear(); c.deserializing.clear(); c.initialFrame = null;
         c.engine.bindings.clear(); c.engine.frames.clear(); c.engine.witnesses.clear(); c.engine.stack.clear();
     }

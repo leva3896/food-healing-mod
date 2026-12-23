@@ -1,7 +1,5 @@
 package com.leva.foodhealing.compat.tacz;
 
-import com.leva.foodhealing.FoodHealingSkillIds;
-import com.leva.foodhealing.FoodHealingSkills;
 import com.leva.foodhealing.capability.ShokugiProvider;
 import com.leva.foodhealing.compat.TaczAmmoCompatibility;
 import com.leva.foodhealing.compat.AmmoConservationChance;
@@ -23,7 +21,7 @@ import net.minecraftforge.network.PacketDistributor;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-/** TaCZ 1.1.7-hotfix2 only. Gun state remains owned by TaCZ. */
+/** Audited TaCZ 1.1.7-hotfix2 / 1.1.8 shared consumption contract. Gun state remains owned by TaCZ. */
 public final class TaczAmmoAdapter {
     private static final Map<LivingEntity, ItemStack> ACTIVE = new WeakHashMap<>();
     private static final Map<ItemStack, Boolean> RETAINED_CHAMBER_CYCLE = new WeakHashMap<>();
@@ -40,13 +38,14 @@ public final class TaczAmmoAdapter {
     }
 
     public static int level(LivingEntity entity, ItemStack stack) {
+        if (com.leva.foodhealing.compat.turrets.TurretAuthority.exact(entity))
+            return com.leva.foodhealing.compat.turrets.TurretAmmo.level(entity, stack);
         if (!(entity instanceof ServerPlayer) || entity.getMainHandItem() != stack || !TaczAmmoCompatibility.supported()
                 || !(stack.getItem() instanceof ModernKineticGunItem)) return 0;
         IGun gun = IGun.getIGunOrNull(stack);
         if (TimelessAPI.getCommonGunIndex(gun.getGunId(stack)).isEmpty()) return 0;
         return entity.getCapability(ShokugiProvider.SHOKUGI_CAPA)
-                .map(data -> Math.min(10, FoodHealingSkills.getEnabledLevel(data,
-                        FoodHealingSkillIds.TACZ_AMMO_CONSERVATION))).orElse(0);
+                .map(TaczAmmoCompatibility::canonicalLevel).orElse(0);
     }
 
     public static void normalizeActive(ServerPlayer player) {
@@ -69,6 +68,8 @@ public final class TaczAmmoAdapter {
     /** Called at the single consumption call site, before pellets/damage are produced. */
     public static boolean consumeShot(ModernKineticGunScriptAPI api, ItemStack stack) {
         LivingEntity shooter = api.getShooter();
+        if (com.leva.foodhealing.compat.turrets.TurretAuthority.exact(shooter))
+            return com.leva.foodhealing.compat.turrets.TurretAmmo.consume(api, stack);
         int level = level(shooter, stack);
         if (level <= 0) return api.reduceAmmoOnce();
         IGun gun = IGun.getIGunOrNull(stack);
@@ -98,11 +99,17 @@ public final class TaczAmmoAdapter {
     }
 
     public static boolean needsBolt(LivingEntity player, ItemStack stack) {
+        if (com.leva.foodhealing.compat.turrets.TurretAuthority.exact(player))
+            return com.leva.foodhealing.compat.turrets.TurretAmmo.needsBolt(player, stack);
         return player instanceof ServerPlayer && player.getMainHandItem() == stack
                 && RETAINED_CHAMBER_CYCLE.containsKey(stack);
     }
 
     public static void finishBolt(LivingEntity player, ItemStack stack) {
+        if (com.leva.foodhealing.compat.turrets.TurretAuthority.exact(player)) {
+            com.leva.foodhealing.compat.turrets.TurretAmmo.finishBolt(player, stack);
+            return;
+        }
         if (player instanceof ServerPlayer serverPlayer && RETAINED_CHAMBER_CYCLE.remove(stack) != null) {
             sendBoltState(serverPlayer, stack, false);
         }

@@ -13,6 +13,7 @@ import java.util.function.Supplier;
 public record PurchaseSkillPacket(String skillId, int expectedLevel) {
     public PurchaseSkillPacket(FriendlyByteBuf buffer) {
         this(buffer.readUtf(128), buffer.readVarInt());
+        ServerboundAction.requireEnd(buffer);
     }
 
     public void encode(FriendlyByteBuf buffer) {
@@ -21,7 +22,7 @@ public record PurchaseSkillPacket(String skillId, int expectedLevel) {
     }
 
     public void handle(Supplier<NetworkEvent.Context> contextSupplier) {
-        ServerPlayer player = contextSupplier.get().getSender();
+        ServerPlayer player = ServerboundAction.currentSender(contextSupplier.get());
         if (player == null) {
             return;
         }

@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.leva.foodhealing.mixin.draconicevolution",
+  "compatibilityLevel": "JAVA_17",
+  "plugin": "com.leva.foodhealing.compat.draconicevolution.ChaosGuardianPlugin",
+  "mixins": ["ChaosGuardianCapMixin", "ChargedLaserMixin", "GuardianProjectileMixin"],
+  "injectors": {"defaultRequire": 1}
+}

@@ -12,7 +12,16 @@ public final class NativeTerminalSitePlugin implements IMixinConfigPlugin,Opcode
  public static int applied;
  static void require(boolean b,String m){if(!b)throw new IllegalStateException("Food Healing TimeStop contract: "+m);}
  public void onLoad(String pkg){TimeStopGate.initialize();}
- public String getRefMapperConfig(){return null;}public boolean shouldApplyMixin(String t,String m){return TimeStopGate.supported();}public void acceptTargets(Set<String>a,Set<String>b){}public List<String> getMixins(){return null;}public void preApply(String t,ClassNode c,String m,IMixinInfo i){if(m.endsWith(".InitialGoalMixin"))EntrySiteContract.goal(c);}
+ public String getRefMapperConfig(){return null;}public boolean shouldApplyMixin(String t,String m){
+  if(m.endsWith(".UomTimeStopAttackMixin")){
+   if(!UomAttackSiteContract.supported())return false;
+   try{com.llamalad7.mixinextras.MixinExtrasBootstrap.init();}catch(LinkageError|RuntimeException unavailable){return false;}
+  }
+  return TimeStopGate.supported();
+ }public void acceptTargets(Set<String>a,Set<String>b){}public List<String> getMixins(){return null;}public void preApply(String t,ClassNode c,String m,IMixinInfo i){
+  if(m.endsWith(".InitialGoalMixin"))EntrySiteContract.goal(c);
+  if(m.endsWith(".UomTimeStopAttackMixin"))UomAttackSiteContract.observe(c);
+ }
  public void postApply(String t,ClassNode c,String m,IMixinInfo i){if(m.endsWith(".NativeTerminalMarker")){transform(c);require(++applied==1,"runtime transform count");System.out.println("FOODHEALING_TIMESTOP_NATIVE_SITE_1 "+c.name);}}
  static boolean origin(MethodNode m){List<AnnotationNode> a=new ArrayList<>();if(m.visibleAnnotations!=null)a.addAll(m.visibleAnnotations);if(m.invisibleAnnotations!=null)a.addAll(m.invisibleAnnotations);return a.stream().anyMatch(x->x.desc.equals("Lorg/spongepowered/asm/mixin/transformer/meta/MixinMerged;")&&x.values!=null&&x.values.contains("com.mega.endinglib.mixin.time.LivingEntityMixin"));}
  static List<AbstractInsnNode> code(MethodNode m){List<AbstractInsnNode> l=new ArrayList<>();for(var n:m.instructions)if(n.getOpcode()>=0)l.add(n);return l;}

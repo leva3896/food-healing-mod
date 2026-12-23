@@ -270,6 +270,48 @@
       "lineSha256": "4a86815793c9738b282bad2828c68c60a375de59af803ef5eb944add00c77993",
       "rule": "RULE_UUID_REVIEW_REQUIRED",
       "reason": "Reviewed stable owned/foreign modifier ID or deterministic synthetic GameTest/verification fixture; no account UUID match."
+    },
+    {
+      "path": "class-sha256/com/leva/foodhealing/FoodDiversityHandler.class/2cc6178417c02021eb54c968da7cbc86b820a8a506a17e24b652442800d39cf5",
+      "lineSha256": "741f4eb55445c88218f7b3e481ea20efd6a7d2f359f0d670fcb88d1388b2081f",
+      "rule": "RULE_UUID_REVIEW_REQUIRED",
+      "reason": "Owned food-diversity max-health modifier."
+    },
+    {
+      "path": "class-sha256/com/leva/foodhealing/FoodHealingBaseStats.class/d1f2cfbc100104c06117b097887c8b5327439d1167705e93f59b7b371e5e401a",
+      "lineSha256": "e28de7d9a176899579388bf540feab657cab09a6229f708302bf151efae3afe6",
+      "rule": "RULE_UUID_REVIEW_REQUIRED",
+      "reason": "Owned base-stat / legacy composition modifier constant."
+    },
+    {
+      "path": "class-sha256/com/leva/foodhealing/FoodHealingBaseStats.class/d1f2cfbc100104c06117b097887c8b5327439d1167705e93f59b7b371e5e401a",
+      "lineSha256": "f821b061b161e4bee6db0558dea487ea56e96f6e316ec4b8b3326c519d8d9d07",
+      "rule": "RULE_UUID_REVIEW_REQUIRED",
+      "reason": "Owned base-stat / legacy composition modifier constant."
+    },
+    {
+      "path": "class-sha256/com/leva/foodhealing/HeroicsController.class/0b55e0bf1fd091a110d8db0019c7c55cdc6d2ddf1934cf3d94e2176f0a02305f",
+      "lineSha256": "ba52103c352584860ed41ef1ef09b64c77dd0a41d77d48825b779728c3833cbf",
+      "rule": "RULE_UUID_REVIEW_REQUIRED",
+      "reason": "Fixed legacy armor or armor toughness modifier excluded when computing heroics."
+    },
+    {
+      "path": "class-sha256/com/leva/foodhealing/HeroicsController.class/0b55e0bf1fd091a110d8db0019c7c55cdc6d2ddf1934cf3d94e2176f0a02305f",
+      "lineSha256": "b34bc48c328c077ea7a4f3d459e8592a13de181210f76aff0da01f5661435add",
+      "rule": "RULE_UUID_REVIEW_REQUIRED",
+      "reason": "Fixed legacy armor or armor toughness modifier excluded when computing heroics."
+    },
+    {
+      "path": "class-sha256/com/leva/foodhealing/compat/l2hostility/InvaderL2Scale.class/9aea7ec99fc29de76145f6812cb45715fe1b78e28e7ce65829c3dd22f6911a27",
+      "lineSha256": "4d624c3fde59537dc5b0c0a420b23120ab1fae852f116026fda4523e1769258b",
+      "rule": "RULE_UUID_REVIEW_REQUIRED",
+      "reason": "Read-only comparison with L2 Hostility hostility_health modifier on an artifact-gated mob."
+    },
+    {
+      "path": "src/main/java/com/leva/foodhealing/compat/l2hostility/InvaderL2Scale.java",
+      "lineSha256": "2ad35268b0ae67e737c25bb8f5c378b800e315f012f59978a2220fec1f582793",
+      "rule": "RULE_UUID_REVIEW_REQUIRED",
+      "reason": "Exact L2 health modifier queried read-only after the matching artifact check."
     }
   ]
 }

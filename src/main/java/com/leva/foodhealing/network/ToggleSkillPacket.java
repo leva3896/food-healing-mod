@@ -13,7 +13,7 @@ import java.util.function.Supplier;
 
 public record ToggleSkillPacket(String skillId, boolean disabled) {
     public ToggleSkillPacket(FriendlyByteBuf buffer) {
-        this(buffer.readUtf(128), buffer.readBoolean());
+        this(buffer.readUtf(128), ServerboundAction.readFinalFlag(buffer));
     }
 
     public void encode(FriendlyByteBuf buffer) {
@@ -23,7 +23,7 @@ public record ToggleSkillPacket(String skillId, boolean disabled) {
 
     public void handle(Supplier<NetworkEvent.Context> contextSupplier) {
         NetworkEvent.Context context = contextSupplier.get();
-        ServerPlayer player = context.getSender();
+        ServerPlayer player = ServerboundAction.currentSender(context);
         if (player == null) {
             context.setPacketHandled(true);
             return;
@@ -32,11 +32,17 @@ public record ToggleSkillPacket(String skillId, boolean disabled) {
             String normalized = FoodHealingSkillIds.normalize(skillId);
             if (FoodHealingSkills.getEffectiveLevel(data, normalized) > 0) {
                 boolean wasEnabled = FoodHealingSkills.isEnabled(data, normalized);
+                if (disabled && FoodHealingSkillIds.SUPREMACY.equals(normalized))
+                    com.leva.foodhealing.Supremacy.account(player, data);
                 RootController.setSkillDisabled(data, normalized, disabled, player.level().getGameTime());
+                if (disabled && FoodHealingSkillIds.CHAIN_ATTACK.equals(normalized))
+                    com.leva.foodhealing.AdvancedFoodCombat.clear(player);
                 if (!wasEnabled && !disabled && FoodHealingSkillIds.TACZ_AMMO_CONSERVATION.equals(normalized)) {
                     com.leva.foodhealing.compat.TaczAmmoCompatibility.onEnabled(player);
                 }
                 CapabilityEvents.syncToClient(player);
+                if (FoodHealingSkillIds.SUPREMACY.equals(normalized))
+                    com.leva.foodhealing.Supremacy.announce(player);
             }
         });
         context.setPacketHandled(true);

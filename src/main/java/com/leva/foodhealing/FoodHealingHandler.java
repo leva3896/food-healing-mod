@@ -31,9 +31,9 @@ public class FoodHealingHandler {
                 SatisfactionTransactions.beginFoodUse(serverPlayer, itemStack);
             }
             player.getCapability(ShokugiProvider.SHOKUGI_CAPA).ifPresent(cap -> {
-                if (FoodHealingSkills.isEnabled(cap, FoodHealingSkillIds.FAST_EATING)) {
-                    event.setDuration(Math.max(1, event.getDuration() / 2)); // 食べる速度 2倍
-                }
+                int rank = FoodHealingSkills.getEnabledLevel(cap, FoodHealingSkillIds.FAST_EATING);
+                if (rank > 0 && rank <= 2 && event.getDuration() > 0)
+                    event.setDuration(MealBenefits.duration(event.getDuration(), rank));
             });
         }
     }
@@ -83,27 +83,17 @@ public class FoodHealingHandler {
 
         int nutrition = foodProperties.getNutrition();
 
-        // コンフィグから値を取得
-        double healMultiplier = FoodHealingConfig.COMMON.healMultiplier.get();
-
-        // 体力回復量を計算
-        double recoveryMultiplier = player.getCapability(ShokugiProvider.SHOKUGI_CAPA)
-                .map(FoodHealingBaseStats::recoveryMultiplier)
-                .orElse(1.0D);
-        float baseHeal = (float) Math.max(0.0D, nutrition * healMultiplier);
-        float healAmount = FoodHealingBaseStats.multiplyPositiveDamage(baseHeal, recoveryMultiplier);
-
-        // 体力を回復（最大体力を超えない）
-        player.heal(healAmount);
+        var data = player.getCapability(ShokugiProvider.SHOKUGI_CAPA).resolve().orElse(null);
+        long gluttony = MealBenefits.level(data);
+        MealBenefits.heal(player, data, nutrition, gluttony);
         FoodHealingTransactions.recordFoodConsumed(player, nutrition);
         if (player instanceof ServerPlayer serverPlayer) {
             RootController.onFoodConsumed(serverPlayer, nutrition);
         }
 
-        LOGGER.info("[FoodHealing] Player {} ate food with nutrition {}. Healed {} HP.",
-                player.getName().getString(), nutrition, healAmount);
+        LOGGER.debug("[FoodHealing] Food consumed with nutrition {}", nutrition);
 
-        ShokugiProgression.add(player, nutrition);
+        MealBenefits.experience(player, data, nutrition, gluttony);
     }
 
     private static void notifyLevelUp(ServerPlayer player, long newLevel) {

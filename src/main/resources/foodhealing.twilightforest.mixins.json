@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.leva.foodhealing.mixin.twilightforest",
+  "compatibilityLevel": "JAVA_17",
+  "plugin": "com.leva.foodhealing.compat.twilightforest.LichPlugin",
+  "mixins": ["LichShieldMixin", "LichBoltContactMixin", "LichBombMarker"],
+  "injectors": {"defaultRequire": 1}
+}

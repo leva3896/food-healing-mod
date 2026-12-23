@@ -1,5 +1,7 @@
 package com.leva.foodhealing.client;
 
+import com.leva.foodhealing.CrossbowSetting;
+import com.leva.foodhealing.CrossbowSettings;
 import com.leva.foodhealing.FoodHealingBaseStatIds;
 import com.leva.foodhealing.FoodHealingBaseStats;
 import com.leva.foodhealing.FoodHealingSkillIds;
@@ -38,6 +40,9 @@ public final class FoodHealingScreen extends Screen {
             new BaseStatRow("base_outgoing_damage", FoodHealingBaseStatIds.BASE_OUTGOING_DAMAGE),
             new BaseStatRow("tacz_base_outgoing_damage", FoodHealingBaseStatIds.TACZ_BASE_OUTGOING_DAMAGE));
 
+    private static final List<BaseStatRow> ADVANCED_STATS = com.leva.foodhealing.AdvancedSkills.STATS.stream()
+            .filter(com.leva.foodhealing.AdvancedSkills.Stat::available)
+            .map(stat -> new BaseStatRow(path(stat.id()), stat.id())).toList();
     private final Screen parent;
     private final List<VisibleRow> visibleRows = new ArrayList<>();
     private ViewMode viewMode = ViewMode.SKILLS;
@@ -75,25 +80,47 @@ public final class FoodHealingScreen extends Screen {
         clearWidgets();
         visibleRows.clear();
 
+        int tabWidth = Math.min(96, (panelWidth - 32) / 3);
         addRenderableWidget(Button.builder(Component.translatable("gui.foodhealing.skills"), button -> {
             viewMode = ViewMode.SKILLS;
             scrollOffset = 0;
             rebuildControls();
-        }).bounds(panelX + 12, panelY + 30, 96, 20).build());
+        }).bounds(panelX + 12, panelY + 30, tabWidth, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.foodhealing.status"), button -> {
             viewMode = ViewMode.STATUS;
             scrollOffset = 0;
             rebuildControls();
-        }).bounds(panelX + 112, panelY + 30, 96, 20).build());
+        }).bounds(panelX + 16 + tabWidth, panelY + 30, tabWidth, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("gui.foodhealing.settings"), button -> {
+            viewMode = ViewMode.SETTINGS;
+            scrollOffset = 0;
+            rebuildControls();
+        }).bounds(panelX + 20 + 2 * tabWidth, panelY + 30, tabWidth, 20).build());
         addRenderableWidget(Button.builder(Component.literal("X"), button -> onClose())
                 .bounds(panelX + panelWidth - 32, panelY + 8, 20, 20).build());
 
+        int advancedWidth = Math.min(154, (panelWidth - 28) / 2);
+        advancedTab(ViewMode.ADVANCED_STATS, "gui.foodhealing.advanced.stats", panelX + 12, advancedWidth);
+        advancedTab(ViewMode.ADVANCED_SKILLS, "gui.foodhealing.advanced.skills", panelX + 16 + advancedWidth, advancedWidth);
+        if (viewMode == ViewMode.SKILLS) {
+            addRenderableWidget(Button.builder(Component.translatable("gui.foodhealing.crossbow.heading"), button -> {
+                viewMode = ViewMode.CROSSBOW_SETTINGS;
+                scrollOffset = 0;
+                rebuildControls();
+            }).bounds(panelX + 12, panelY + 92, 184, 20).build());
+        }
+        if (viewMode == ViewMode.SETTINGS) addHudControls();
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null) {
             minecraft.player.getCapability(ShokugiProvider.SHOKUGI_CAPA).ifPresent(data -> {
-                if (viewMode == ViewMode.SKILLS) {
+                if (advanced() && !FoodHealingSkills.advancedUnlocked(data)) return;
+                if (viewMode == ViewMode.SKILLS || viewMode == ViewMode.ADVANCED_SKILLS) {
                     addSkillControls(data);
-                } else {
+                } else if (viewMode == ViewMode.CROSSBOW_SETTINGS) {
+                    addCrossbowControls(data);
+                } else if (viewMode == ViewMode.SETTINGS) {
+                    addDodgeControl(data);
+                } else if (viewMode == ViewMode.STATUS || viewMode == ViewMode.ADVANCED_STATS) {
                     addBaseStatControls(data);
                 }
             });
@@ -101,8 +128,58 @@ public final class FoodHealingScreen extends Screen {
         lastStateHash = currentStateHash();
     }
 
+    private void advancedTab(ViewMode mode, String key, int x, int width) {
+        addRenderableWidget(Button.builder(Component.translatable(key), button -> {
+            viewMode = mode;
+            scrollOffset = 0;
+            rebuildControls();
+        }).bounds(x, panelY + 52, width, 20).build());
+    }
+
+    private boolean advanced() {
+        return viewMode == ViewMode.ADVANCED_STATS || viewMode == ViewMode.ADVANCED_SKILLS;
+    }
+
+    private void addHudControls() {
+        for (int index = 0; index < 2; index++) {
+            boolean health = index == 1;
+            boolean selected = health ? com.leva.foodhealing.FoodHealingClientConfig.showHealth()
+                    : com.leva.foodhealing.FoodHealingClientConfig.showSkillPoints();
+            int y = rowsTop() + index * ROW_HEIGHT;
+            int x = panelX + panelWidth - 16 - TOGGLE_BUTTON_WIDTH;
+            Component label = Component.translatable(health ? "gui.foodhealing.hud.health" : "gui.foodhealing.hud.sp");
+            Component detail = Component.translatable(health && ClientHudSettings.overflowingBars()
+                    ? "gui.foodhealing.hud.overflowing" : "gui.foodhealing.hud.local");
+            addRenderableWidget(Button.builder(onOff(selected), button -> {
+                if (health) com.leva.foodhealing.FoodHealingClientConfig.toggleHealth();
+                else com.leva.foodhealing.FoodHealingClientConfig.toggleSkillPoints();
+                rebuildControls();
+            }).bounds(x, y + 2, TOGGLE_BUTTON_WIDTH, 20).tooltip(Tooltip.create(detail)).build());
+            visibleRows.add(new VisibleRow(y, x, label, List.of(label, detail,
+                    Component.translatable("gui.foodhealing.hud.keys")), detail));
+        }
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    private void addDodgeControl(IShokugiData data) {
+        int y = rowsTop() + 2 * ROW_HEIGHT;
+        int x = panelX + panelWidth - 16 - TOGGLE_BUTTON_WIDTH;
+        Component label = Component.translatable("gui.foodhealing.dodge.action");
+        Component detail = Component.translatable("gui.foodhealing.dodge.preference");
+        boolean enabled = data.isDodgeEnabled();
+        addRenderableWidget(Button.builder(onOff(enabled), button ->
+                PacketHandler.INSTANCE.sendToServer(new com.leva.foodhealing.network.DodgeSettingPacket(!enabled)))
+                .bounds(x, y + 2, TOGGLE_BUTTON_WIDTH, 20).tooltip(Tooltip.create(detail)).build());
+        visibleRows.add(new VisibleRow(y, x, label, List.of(label), detail));
+    }
+
     private void addSkillControls(IShokugiData data) {
-        List<FoodHealingSkills.SkillDefinition> definitions = FoodHealingSkills.orderedDefinitions();
+        List<FoodHealingSkills.SkillDefinition> definitions = FoodHealingSkills.orderedDefinitions().stream()
+                .filter(def -> FoodHealingSkills.advancedFood(def.id()) == (viewMode == ViewMode.ADVANCED_SKILLS)).toList();
         int visibleCount = visibleRowCount();
         int maxOffset = Math.max(0, definitions.size() - visibleCount);
         scrollOffset = Math.max(0, Math.min(scrollOffset, maxOffset));
@@ -148,33 +225,74 @@ public final class FoodHealingScreen extends Screen {
                 actionLeft = purchaseX;
             }
 
-            visibleRows.add(new VisibleRow(rowY, actionLeft, skillName(skillId), skillTooltip(definition),
+            visibleRows.add(new VisibleRow(rowY, actionLeft,
+                    FoodHealingSkillIds.FAST_EATING.equals(skillId) && purchasedLevel == 2
+                            ? Component.translatable("gui.foodhealing.fast_eating_ii") : skillName(skillId),
+                    skillTooltip(definition),
                     skillStateText(data, definition, purchasedLevel, effectiveLevel)));
         }
     }
 
+    private void addCrossbowControls(IShokugiData data) {
+        var state = CrossbowSettingsView.state(data);
+        CrossbowSetting[] settings = CrossbowSetting.values();
+        int rowCount = settings.length + 1;
+        scrollOffset = Math.max(0, Math.min(scrollOffset, Math.max(0, rowCount - visibleRowCount())));
+        int end = Math.min(rowCount, scrollOffset + visibleRowCount());
+        for (int index = scrollOffset; index < end; index++) {
+            int rowY = rowsTop() + (index - scrollOffset) * ROW_HEIGHT;
+            int actionLeft = panelX + panelWidth - 16 - TOGGLE_BUTTON_WIDTH;
+            CrossbowSetting setting = index == 0 ? null : settings[index - 1];
+            boolean selected = setting == null ? state.masterEnabled() : data.getCrossbowPreference(setting);
+            Component label = Component.translatable(setting == null ? "gui.foodhealing.crossbow.master" : setting.labelKey());
+            Component detail = setting == null
+                    ? Component.translatable(state.owned() ? "gui.foodhealing.crossbow.owned" : "gui.foodhealing.unacquired")
+                    : Component.translatable("gui.foodhealing.crossbow.values", onOff(selected), onOff(CrossbowSettings.effective(data, setting)));
+            Button toggle = Button.builder(onOff(selected), button -> {
+                Object request = setting == null ? CrossbowSettingsView.masterRequest(data)
+                        : CrossbowSettingsView.preferenceRequest(data, setting);
+                if (request != null) PacketHandler.INSTANCE.sendToServer(request);
+            }).bounds(actionLeft, rowY + 2, TOGGLE_BUTTON_WIDTH, 20)
+                    .tooltip(Tooltip.create(Component.translatable(state.reasonKey()))).build();
+            toggle.active = state.editable();
+            addRenderableWidget(toggle);
+            visibleRows.add(new VisibleRow(rowY, actionLeft, label,
+                    List.of(label, detail, Component.translatable(state.reasonKey()),
+                            Component.translatable("gui.foodhealing.crossbow.not_implemented")), detail));
+        }
+    }
+
+    private static Component onOff(boolean enabled) {
+        return Component.translatable(enabled ? "gui.foodhealing.crossbow.on" : "gui.foodhealing.crossbow.off");
+    }
+
     private void addBaseStatControls(IShokugiData data) {
         int visibleCount = visibleRowCount();
-        int maxOffset = Math.max(0, BASE_STATS.size() - visibleCount);
+        List<BaseStatRow> stats = viewMode == ViewMode.ADVANCED_STATS ? ADVANCED_STATS : BASE_STATS;
+        int maxOffset = Math.max(0, stats.size() - visibleCount);
         scrollOffset = Math.max(0, Math.min(scrollOffset, maxOffset));
-        int end = Math.min(BASE_STATS.size(), scrollOffset + visibleCount);
+        int end = Math.min(stats.size(), scrollOffset + visibleCount);
 
         for (int index = scrollOffset; index < end; index++) {
-            BaseStatRow row = BASE_STATS.get(index);
+            BaseStatRow row = stats.get(index);
             int rowY = rowsTop() + (index - scrollOffset) * ROW_HEIGHT;
             visibleRows.add(new VisibleRow(rowY, panelX + panelWidth - 102,
                     Component.translatable("stat.foodhealing." + row.translationPath()),
                     List.of(Component.translatable("stat.foodhealing." + row.translationPath() + ".desc")),
-                    baseStatValue(data, row.statId())));
+                    viewMode == ViewMode.ADVANCED_STATS
+                            ? Component.translatable("gui.foodhealing.advanced.level", data.getBaseStatPoints(row.statId()),
+                                    statStatus(data, row.statId()))
+                            : baseStatValue(data, row.statId())));
 
-            long cost = FoodHealingBaseStats.cost(row.statId());
+            long cost = FoodHealingBaseStats.cost(row.statId(), FoodHealingBaseStats.purchaseCount(data, row.statId()));
             Button purchase = Button.builder(Component.literal("+ " + cost + " SP"), button ->
                             PacketHandler.INSTANCE.sendToServer(new PurchaseBaseStatPacket(
                                     row.statId(), FoodHealingBaseStats.purchaseCount(data, row.statId()))))
                     .bounds(panelX + panelWidth - 102, rowY + 2, 86, 20)
                     .tooltip(Tooltip.create(baseStatPurchaseTooltip(row.statId())))
                     .build();
-            purchase.active = data.getUnspentSkillPoints() >= cost && isBaseStatAvailable(row.statId());
+            purchase.active = data.getUnspentSkillPoints() >= cost && data.getSpentSkillPoints() <= Long.MAX_VALUE - cost
+                    && FoodHealingBaseStats.purchaseCount(data, row.statId()) < Long.MAX_VALUE && isBaseStatAvailable(row.statId());
             addRenderableWidget(purchase);
         }
     }
@@ -191,15 +309,20 @@ public final class FoodHealingScreen extends Screen {
             VisibleRow row = visibleRows.get(i);
             int background = i % 2 == 0 ? 0x55303A3D : 0x55232B2E;
             graphics.fill(panelX + 12, row.y(), panelX + panelWidth - 12, row.y() + 23, background);
+            if (advanced() || viewMode == ViewMode.CROSSBOW_SETTINGS || viewMode == ViewMode.SETTINGS) graphics.enableScissor(
+                    panelX + 19, row.y(), row.actionLeft() - ACTION_GAP, row.y() + 23);
             graphics.drawString(font, row.title(), panelX + 19, row.y() + 4, 0xFFF2F4F3, false);
             graphics.drawString(font, row.state(), panelX + 19, row.y() + 14, 0xFF9FD8C2, false);
+            if (advanced() || viewMode == ViewMode.CROSSBOW_SETTINGS || viewMode == ViewMode.SETTINGS) graphics.disableScissor();
         }
         super.render(graphics, mouseX, mouseY, partialTick);
 
         for (VisibleRow row : visibleRows) {
             if (mouseX >= panelX + 12 && mouseX < row.actionLeft() - ACTION_GAP
                     && mouseY >= row.y() && mouseY < row.y() + 23) {
-                graphics.renderComponentTooltip(font, row.tooltip(), mouseX, mouseY);
+                var details = new java.util.ArrayList<>(row.tooltip());
+                details.add(row.state());
+                graphics.renderComponentTooltip(font, details, mouseX, mouseY);
                 break;
             }
         }
@@ -214,10 +337,24 @@ public final class FoodHealingScreen extends Screen {
             Component progression = Component.translatable("gui.foodhealing.progression",
                     data.getLevel(), data.getEatCount(), ClientFoodHealingState.getLevelUpRequirement(),
                     data.getUnspentSkillPoints(), data.getSpentSkillPoints());
-            graphics.drawString(font, progression, panelX + 220, panelY + 36, 0xFFD8E2DC, false);
-            if (data.isLegacyMigrationPending()) {
+            graphics.drawString(font, net.minecraft.locale.Language.getInstance().getVisualOrder(font.substrByWidth(progression, panelWidth - 24)), panelX + 12, panelY + 78, 0xFFD8E2DC, false);
+            if (viewMode == ViewMode.CROSSBOW_SETTINGS) {
+                graphics.drawString(font, Component.translatable("gui.foodhealing.crossbow.heading"), panelX + 12, panelY + 92, 0xFFF4F7F5, false);
+                drawCrossbowSummary(graphics, Component.translatable("gui.foodhealing.crossbow.not_implemented"), 103);
+
+            } else if (viewMode == ViewMode.SETTINGS) {
+                drawCrossbowSummary(graphics, Component.translatable("gui.foodhealing.hud.keys"), 95);
+            } else if (advanced() && !FoodHealingSkills.advancedUnlocked(data)) {
+                int y = panelY + 94;
+                for (var line : font.split(Component.translatable(data.advancedMigrationReady()
+                        ? "gui.foodhealing.advanced.requires" : "gui.foodhealing.advanced.migration"), panelWidth - 24)) {
+                    graphics.drawString(font, line, panelX + 12, y, 0xFFFFD166, false);
+                    y += font.lineHeight + 1;
+                }
+            } else if (data.isLegacyMigrationPending()) {
                 graphics.drawString(font, Component.translatable("gui.foodhealing.legacy_pending")
-                        .withStyle(ChatFormatting.YELLOW), panelX + 12, panelY + 57, 0xFFFFD166, false);
+                        .withStyle(ChatFormatting.YELLOW), panelX + 12,
+                        panelY + (viewMode == ViewMode.SKILLS ? 116 : 110), 0xFFFFD166, false);
             }
         });
 
@@ -225,12 +362,16 @@ public final class FoodHealingScreen extends Screen {
             minecraft.player.getCapability(FoodDiversityProvider.FOOD_DIVERSITY).ifPresent(data -> {
                 Component diversity = Component.translatable("gui.foodhealing.diversity",
                         data.getUniqueFoodCount(), data.getAllEatenFoods().size(), data.getMaxHealthBonus());
-                graphics.drawString(font, diversity, panelX + 12, panelY + 68, 0xFFB7E4C7, false);
+                graphics.drawString(font, diversity, panelX + 12, panelY + 92, 0xFFB7E4C7, false);
             });
             minecraft.player.getCapability(ShokugiProvider.SHOKUGI_CAPA).ifPresent(data ->
-                    graphics.drawString(font, rootStatus(data), panelX + 12, panelY + 79,
+                    graphics.drawString(font, rootStatus(data), panelX + 12, panelY + 103,
                             0xFFFFD166, false));
         }
+    }
+
+    private void drawCrossbowSummary(GuiGraphics graphics, Component text, int y) {
+        graphics.drawString(font, net.minecraft.locale.Language.getInstance().getVisualOrder(font.substrByWidth(text, panelWidth - 24)), panelX + 12, panelY + y, 0xFFFFD166, false);
     }
 
     @Override
@@ -250,11 +391,15 @@ public final class FoodHealingScreen extends Screen {
     }
 
     private int rowsTop() {
-        return panelY + 96;
+        var player = Minecraft.getInstance().player;
+        boolean pending = viewMode == ViewMode.SKILLS && player != null
+                && player.getCapability(ShokugiProvider.SHOKUGI_CAPA)
+                .map(IShokugiData::isLegacyMigrationPending).orElse(false);
+        return panelY + (pending ? 132 : 118);
     }
 
     private int visibleRowCount() {
-        return Math.max(3, (panelHeight - 108) / ROW_HEIGHT);
+        return Math.max(1, (panelHeight - (rowsTop() - panelY) - 12) / ROW_HEIGHT);
     }
 
     private int currentStateHash() {
@@ -283,6 +428,14 @@ public final class FoodHealingScreen extends Screen {
                 ? "gui.foodhealing.purchase_skill" : status.messageKey());
     }
 
+    private static Component statStatus(IShokugiData data, String id) {
+        long cost = FoodHealingBaseStats.cost(id, FoodHealingBaseStats.purchaseCount(data, id));
+        if (data.getBaseStatPoints(id) == Long.MAX_VALUE || data.getSpentSkillPoints() > Long.MAX_VALUE - cost)
+            return Component.translatable("message.foodhealing.stat.limit");
+        return Component.translatable(data.getUnspentSkillPoints() >= cost
+                ? "gui.foodhealing.advanced.available" : "message.foodhealing.insufficient_sp");
+    }
+
     private static boolean isBaseStatAvailable(String statId) {
         return FoodHealingBaseStats.isAvailable(statId);
     }
@@ -305,7 +458,9 @@ public final class FoodHealingScreen extends Screen {
             tooltip.add(Component.translatable("gui.foodhealing.prerequisite",
                     skillName(requirement.skillId()), requirement.level()));
         }
-        if (definition.openPrerequisites()) {
+        if (FoodHealingSkills.needsAdvancedUnlock(definition.id())) {
+            tooltip.add(Component.translatable("gui.foodhealing.advanced.conditions"));
+        } else if (definition.openPrerequisites()) {
             tooltip.add(Component.translatable("gui.foodhealing.prerequisite.open")
                     .withStyle(ChatFormatting.YELLOW));
         } else if (definition.requirements().isEmpty()) {
@@ -338,6 +493,11 @@ public final class FoodHealingScreen extends Screen {
 
     private static Component skillStateText(IShokugiData data, FoodHealingSkills.SkillDefinition definition,
                                             int purchasedLevel, int effectiveLevel) {
+        if (FoodHealingSkills.needsAdvancedUnlock(definition.id()) && purchasedLevel < definition.maxLevel()) {
+            var status = FoodHealingSkills.purchaseStatus(data, definition.id(), purchasedLevel);
+            return Component.translatable("gui.foodhealing.advanced.finite_level", purchasedLevel, definition.maxLevel(), Component.translatable(
+                    status == FoodHealingSkills.PurchaseResult.SUCCESS ? "gui.foodhealing.advanced.available" : status.messageKey()));
+        }
         if (purchasedLevel > 0) {
             return Component.translatable("gui.foodhealing.skill_level", purchasedLevel, definition.maxLevel());
         }
@@ -368,7 +528,9 @@ public final class FoodHealingScreen extends Screen {
 
     private enum ViewMode {
         SKILLS,
-        STATUS
+        STATUS,
+        SETTINGS,
+        ADVANCED_STATS, ADVANCED_SKILLS, CROSSBOW_SETTINGS
     }
 
     private record VisibleRow(int y, int actionLeft, Component title, List<Component> tooltip, Component state) {

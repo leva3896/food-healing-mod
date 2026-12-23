@@ -4,11 +4,6 @@ import com.leva.foodhealing.client.HealthDisplayOverlay;
 import com.leva.foodhealing.loot.GatheringLootModifier;
 import com.mojang.serialization.Codec;
 import com.mojang.logging.LogUtils;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.CreativeModeTabs;
-import net.minecraft.world.item.Item;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -37,12 +32,9 @@ public class FoodHealingMod {
     public static final String MODID = "foodhealing";
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    // アイテム・エフェクト登録用
-    public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MODID);
+    // エフェクト登録用
     public static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(ForgeRegistries.MOB_EFFECTS,
             MODID);
-    public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister
-            .create(Registries.CREATIVE_MODE_TAB, MODID);
     public static final DeferredRegister<Codec<? extends IGlobalLootModifier>> LOOT_MODIFIER_SERIALIZERS =
             DeferredRegister.create(ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, MODID);
 
@@ -51,47 +43,19 @@ public class FoodHealingMod {
     public static final RegistryObject<Codec<? extends IGlobalLootModifier>> GATHERING_LOOT_MODIFIER =
             LOOT_MODIFIER_SERIALIZERS.register("gathering", () -> GatheringLootModifier.CODEC);
 
-    // テスト用超強力食料（満腹度50回復）
-    public static final RegistryObject<Item> SUPER_FOOD = ITEMS.register("super_food",
-            () -> new Item(new Item.Properties().food(new FoodProperties.Builder()
-                    .nutrition(50)
-                    .saturationMod(2.0f)
-                    .alwaysEat()
-                    .build())));
-
-    // 普通のテスト食料（満腹度25回復、ボーナス効果なし確認用）
-    public static final RegistryObject<Item> NORMAL_TEST_FOOD = ITEMS.register("normal_test_food",
-            () -> new Item(new Item.Properties().food(new FoodProperties.Builder()
-                    .nutrition(25)
-                    .saturationMod(1.5f)
-                    .alwaysEat()
-                    .build())));
-
-    // クリエイティブタブ
-    public static final RegistryObject<CreativeModeTab> FOOD_HEALING_TAB = CREATIVE_MODE_TABS.register(
-            "food_healing_tab",
-            () -> CreativeModeTab.builder()
-                    .withTabsBefore(CreativeModeTabs.FOOD_AND_DRINKS)
-                    .title(net.minecraft.network.chat.Component.literal("Food Healing"))
-                    .icon(() -> SUPER_FOOD.get().getDefaultInstance())
-                    .displayItems((parameters, output) -> {
-                        output.accept(SUPER_FOOD.get());
-                        output.accept(NORMAL_TEST_FOOD.get());
-                    }).build());
-
     public FoodHealingMod() {
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
 
         // コンフィグを登録
         FoodHealingConfig.register();
+        if (FMLEnvironment.dist == Dist.CLIENT) FoodHealingClientConfig.register();
+        InvaderServerConfig.register();
 
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::clientSetup);
         modEventBus.addListener(this::registerCaps);
 
-        ITEMS.register(modEventBus);
         EFFECTS.register(modEventBus);
-        CREATIVE_MODE_TABS.register(modEventBus);
         LOOT_MODIFIER_SERIALIZERS.register(modEventBus);
 
         // 共通イベントハンドラーを登録
@@ -103,6 +67,7 @@ public class FoodHealingMod {
 
         // DamageEventHandler: 根性エフェクトによるダメージ軽減・即死回避処理
         MinecraftForge.EVENT_BUS.register(DamageEventHandler.class);
+        MinecraftForge.EVENT_BUS.register(com.leva.foodhealing.compat.turrets.TurretAuthority.class);
         
         // ShokugiTickHandler: 食義による常時付与エフェクト等のティック処理
         MinecraftForge.EVENT_BUS.register(ShokugiTickHandler.class);
@@ -128,6 +93,7 @@ public class FoodHealingMod {
         // Optional compatibility is initialized only after the network channel is ready.
         event.enqueueWork(() -> {
             PacketHandler.register();
+            com.leva.foodhealing.network.TutorialChannel.register();
             com.leva.foodhealing.compat.TaczAmmoCompatibility.initialize();
             com.leva.foodhealing.compat.EndingLibraryCompatibility.initialize();
         });

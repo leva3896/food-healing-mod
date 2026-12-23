@@ -24,9 +24,27 @@ public abstract class FoodDataMixin implements FoodDataOwner {
     @Redirect(method="eat(Lnet/minecraft/world/item/Item;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/LivingEntity;)V",
         at=@At(value="INVOKE",target="Lnet/minecraft/world/food/FoodData;eat(IF)V",remap=true), remap=false)
     private void foodhealing$foodCause(FoodData data,int nutrition,float saturation) {
+        foodhealing$applyMeal(data,nutrition,saturation);
+    }
+
+    @Unique private void foodhealing$applyMeal(FoodData data,int nutrition,float saturation) {
         boolean previous=foodhealing$declaredFood;
         foodhealing$declaredFood=true;
-        try { data.eat(nutrition,saturation); } finally { foodhealing$declaredFood=previous; }
+        try {
+            int value = com.leva.foodhealing.MealBenefits.hunger(foodhealing$owner, nutrition);
+            data.eat(value, saturation);
+        } finally { foodhealing$declaredFood=previous; }
+    }
+
+    @Override public void foodhealing$consumeSlice(Player player,int nutrition,float saturation) {
+        var self=(FoodData)(Object)this;
+        if (player!=foodhealing$owner || nutrition<=0 || player.level().isClientSide()
+                || !com.leva.foodhealing.MealBenefits.enriched(player)) {
+            self.eat(nutrition,saturation);
+            return;
+        }
+        foodhealing$applyMeal(self,nutrition,saturation);
+        com.leva.foodhealing.MealBenefits.slice(player,nutrition);
     }
 
     @Inject(method={"eat(IF)V","setFoodLevel"},at=@At("HEAD"))

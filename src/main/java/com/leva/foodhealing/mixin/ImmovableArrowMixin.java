@@ -12,6 +12,9 @@ public abstract class ImmovableArrowMixin {
     @Redirect(method = "onHitEntity", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/entity/LivingEntity;push(DDD)V"))
     private void foodhealing$arrowKnockback(LivingEntity target, double x, double y, double z) {
-        if (!ImmovableMasteryController.protects(target)) target.push(x, y, z);
+        if (!ImmovableMasteryController.protects(target)) {
+            target.push(x, y, z);
+            com.leva.foodhealing.CombatStats.afterImpulse((AbstractArrow)(Object)this, target);
+        }
     }
 }

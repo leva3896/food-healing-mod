@@ -5,6 +5,6 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "foodhealing.refmap.json",
   "plugin": "com.leva.foodhealing.compat.l2hostility.L2HostilityMixinPlugin",
-  "mixins": ["TargetEffectTraitMixin", "SlotIterateDamageTraitMixin", "EquipmentDamageTraitMixin", "MobTraitCapMixin"],
+  "mixins": ["TargetEffectTraitMixin", "SlotIterateDamageTraitMixin", "EquipmentDamageTraitMixin", "MobTraitCapMixin", "BreakRealmDeathMixin", "BreakRealmUndyingMixin"],
   "injectors": {"defaultRequire": 1}
 }

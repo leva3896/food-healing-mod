@@ -1,0 +1,694 @@
+{
+  "head": "c4a3c45f8944c1b87d2667b90bf5b7160974e303",
+  "deletions": {
+    "README.txt": {
+      "sha256": "a773f1702d29fe96228c64336c830a1974174e5f05b32ae8a098e3e7e8d9d298",
+      "reason": "Legacy 2.x/3.x documentation or receipt retained in its original revision. The proposal separates the current release tree.",
+      "successors": {
+        "AGENTS.md": "1353e981f4bdc33b302f6af6694b4b00eca68e85df1e3df334fccc0f9272a6db",
+        "BUILD.md": "e454df3bd14ce1d84a979ae21f538f069a7399bc077ac8fc601afb3a00464957"
+      }
+    },
+    "changelog.txt": {
+      "sha256": "ac9c57b8dcfd29aee5b136335c491a0dc78296470a331f9b277f5b603add2276",
+      "reason": "Legacy 2.x/3.x documentation or receipt retained in its original revision. The proposal separates the current release tree.",
+      "successors": {
+        "AGENTS.md": "1353e981f4bdc33b302f6af6694b4b00eca68e85df1e3df334fccc0f9272a6db",
+        "BUILD.md": "e454df3bd14ce1d84a979ae21f538f069a7399bc077ac8fc601afb3a00464957"
+      }
+    },
+    "clean_refactor.ps1": {
+      "sha256": "697470a494dff679edd1a3ad8b8771f2fbaebb3c855cdafe39a1da338f2e46d0",
+      "reason": "Obsolete destructive script has no role in the current restoration process.",
+      "successors": {
+        "BUILD.md": "e454df3bd14ce1d84a979ae21f538f069a7399bc077ac8fc601afb3a00464957",
+        "restore_inputs.py": "a25329c9cf4da02976917f6c2c372decfcb93cf03914ee4a355150499803458b"
+      }
+    },
+    "docs/AUDIT_REPORT.md": {
+      "sha256": "0b5c8a375b84ee59f81bf7450cb81c74a04dabb7aaaf470cb2f4fa5305a724a9",
+      "reason": "Legacy 2.x/3.x documentation or receipt retained in its original revision. The proposal separates the current release tree.",
+      "successors": {
+        "AGENTS.md": "1353e981f4bdc33b302f6af6694b4b00eca68e85df1e3df334fccc0f9272a6db",
+        "BUILD.md": "e454df3bd14ce1d84a979ae21f538f069a7399bc077ac8fc601afb3a00464957"
+      }
+    },
+    "docs/BUG_FIX_PLAN.md": {
+      "sha256": "2f512e528e96d600b61a433e0be820d5612a8c4085b84b7217e292928c68dd47",
+      "reason": "Legacy 2.x/3.x documentation or receipt retained in its original revision. The proposal separates the current release tree.",
+      "successors": {
+        "AGENTS.md": "1353e981f4bdc33b302f6af6694b4b00eca68e85df1e3df334fccc0f9272a6db",
+        "BUILD.md": "e454df3bd14ce1d84a979ae21f538f069a7399bc077ac8fc601afb3a00464957"
+      }
+    },
+    "docs/CODEX_STATUS.md": {
+      "sha256": "000ebecac7ef122b6c662c2d6128b5914074b3f80ccf0820b997c0093dba80f4",
+      "reason": "Legacy 2.x/3.x documentation or receipt retained in its original revision. The proposal separates the current release tree.",
+      "successors": {
+        "AGENTS.md": "1353e981f4bdc33b302f6af6694b4b00eca68e85df1e3df334fccc0f9272a6db",
+        "BUILD.md": "e454df3bd14ce1d84a979ae21f538f069a7399bc077ac8fc601afb3a00464957"
+      }
+    },
+    "docs/COMPATIBILITY_POLICY.md": {
+      "sha256": "17e39b989a66cfe981dc3a521dcfbd96267309cc11f961aac659968ec3b36443",
+      "reason": "Legacy 2.x/3.x documentation or receipt retained in its original revision. The proposal separates the current release tree.",
+      "successors": {
+        "AGENTS.md": "1353e981f4bdc33b302f6af6694b4b00eca68e85df1e3df334fccc0f9272a6db",
+        "BUILD.md": "e454df3bd14ce1d84a979ae21f538f069a7399bc077ac8fc601afb3a00464957"
+      }
+    },
+    "docs/FINAL_CHECKLIST.md": {
+      "sha256": "441b085068675ef0fc859993f08e1e716438f6f3d00a3bf4c5671b5f6d1d49ff",
+      "reason": "Legacy 2.x/3.x documentation or receipt retained in its original revision. The proposal separates the current release tree.",
+      "successors": {
+        "AGENTS.md": "1353e981f4bdc33b302f6af6694b4b00eca68e85df1e3df334fccc0f9272a6db",
+        "BUILD.md": "e454df3bd14ce1d84a979ae21f538f069a7399bc077ac8fc601afb3a00464957"
+      }
+    },
+    "docs/FOOD_HEALING_RPG_PRIVACY_SECRET_CLEANUP_RESULT.md": {
+      "sha256": "b7c2790a2b90c119480bf9c4b7cc6c69f850d8ad5155284df03afe245b0b7b8a",
+      "reason": "Legacy 2.x/3.x documentation or receipt retained in its original revision. The proposal separates the current release tree.",
+      "successors": {
+        "AGENTS.md": "1353e981f4bdc33b302f6af6694b4b00eca68e85df1e3df334fccc0f9272a6db",
+        "BUILD.md": "e454df3bd14ce1d84a979ae21f538f069a7399bc077ac8fc601afb3a00464957"
+      }
+    },
+    "docs/FOOD_HEALING_RPG_V3_SPECIFICATION.md": {
+      "sha256": "c783d048f1ba0728216934ad0a11efcd4b72b8d6be40904900128b646cf7ed1a",
+      "reason": "Legacy 2.x/3.x documentation or receipt retained in its original revision. The proposal separates the current release tree.",
+      "successors": {
+        "AGENTS.md": "1353e981f4bdc33b302f6af6694b4b00eca68e85df1e3df334fccc0f9272a6db",
+        "BUILD.md": "e454df3bd14ce1d84a979ae21f538f069a7399bc077ac8fc601afb3a00464957"
+      }
+    },
+    "docs/LEGACY_SKILL_PARITY_AUDIT.md": {
+      "sha256": "5a1079dd1e7b161e2c42aee4b80c66e069deb4b918045a63793ce4ada9fc11e4",
+      "reason": "Legacy 2.x/3.x documentation or receipt retained in its original revision. The proposal separates the current release tree.",
+      "successors": {
+        "AGENTS.md": "1353e981f4bdc33b302f6af6694b4b00eca68e85df1e3df334fccc0f9272a6db",
+        "BUILD.md": "e454df3bd14ce1d84a979ae21f538f069a7399bc077ac8fc601afb3a00464957"
+      }
+    },
+    "docs/MASTERY_IMPLEMENTATION_PREPARATION.md": {
+      "sha256": "dce1f77637862008c58390ee2a04a2701ec5a7ea46235b51143c5475b9e24b10",
+      "reason": "Legacy 2.x/3.x documentation or receipt retained in its original revision. The proposal separates the current release tree.",
+      "successors": {
+        "AGENTS.md": "1353e981f4bdc33b302f6af6694b4b00eca68e85df1e3df334fccc0f9272a6db",
+        "BUILD.md": "e454df3bd14ce1d84a979ae21f538f069a7399bc077ac8fc601afb3a00464957"
+      }
+    },
+    "docs/MULTIPLAYER_MANUAL_TEST.md": {
+      "sha256": "4ab7e15d9ab13fc8844849d78bf9c6438091216c871551ea7e222e23a5618c5f",
+      "reason": "Legacy 2.x/3.x documentation or receipt retained in its original revision. The proposal separates the current release tree.",
+      "successors": {
+        "AGENTS.md": "1353e981f4bdc33b302f6af6694b4b00eca68e85df1e3df334fccc0f9272a6db",
+        "BUILD.md": "e454df3bd14ce1d84a979ae21f538f069a7399bc077ac8fc601afb3a00464957"
+      }
+    },
+    "docs/SINGLE_CLIENT_DEDICATED_MANUAL_TEST.md": {
+      "sha256": "6526d95d6f28df73fc5438c11288316f735f5b64706df2e88e8389de8484860f",
+      "reason": "Legacy 2.x/3.x documentation or receipt retained in its original revision. The proposal separates the current release tree.",
+      "successors": {
+        "AGENTS.md": "1353e981f4bdc33b302f6af6694b4b00eca68e85df1e3df334fccc0f9272a6db",
+        "BUILD.md": "e454df3bd14ce1d84a979ae21f538f069a7399bc077ac8fc601afb3a00464957"
+      }
+    },
+    "docs/SKILL_TREE_SPEC.md": {
+      "sha256": "316ab7e4f86c86c6db0da9c07eca49b36ae4cd3f62b14eaaa10fef18a5d4db1e",
+      "reason": "Legacy 2.x/3.x documentation or receipt retained in its original revision. The proposal separates the current release tree.",
+      "successors": {
+        "AGENTS.md": "1353e981f4bdc33b302f6af6694b4b00eca68e85df1e3df334fccc0f9272a6db",
+        "BUILD.md": "e454df3bd14ce1d84a979ae21f538f069a7399bc077ac8fc601afb3a00464957"
+      }
+    },
+    "docs/SPEC.md": {
+      "sha256": "cd858bf3faf0f643153705595c27c3ebb876b5f54c4af88409f6c46feac5a04f",
+      "reason": "Legacy 2.x/3.x documentation or receipt retained in its original revision. The proposal separates the current release tree.",
+      "successors": {
+        "AGENTS.md": "1353e981f4bdc33b302f6af6694b4b00eca68e85df1e3df334fccc0f9272a6db",
+        "BUILD.md": "e454df3bd14ce1d84a979ae21f538f069a7399bc077ac8fc601afb3a00464957"
+      }
+    },
+    "docs/TEST_PLAN.md": {
+      "sha256": "1a3a985109bc9cf88b4cc2bf367488544ec064c80926cc3213178d4770ded02d",
+      "reason": "Legacy 2.x/3.x documentation or receipt retained in its original revision. The proposal separates the current release tree.",
+      "successors": {
+        "AGENTS.md": "1353e981f4bdc33b302f6af6694b4b00eca68e85df1e3df334fccc0f9272a6db",
+        "BUILD.md": "e454df3bd14ce1d84a979ae21f538f069a7399bc077ac8fc601afb3a00464957"
+      }
+    },
+    "foodhealing_v2_2_0_specification.md": {
+      "sha256": "395706686b0009a62c64d1d54294dd88f2766712a4b3ab95dde995909b8649cd",
+      "reason": "Legacy 2.x/3.x documentation or receipt retained in its original revision. The proposal separates the current release tree.",
+      "successors": {
+        "AGENTS.md": "1353e981f4bdc33b302f6af6694b4b00eca68e85df1e3df334fccc0f9272a6db",
+        "BUILD.md": "e454df3bd14ce1d84a979ae21f538f069a7399bc077ac8fc601afb3a00464957"
+      }
+    },
+    "foodhealing_v2_2_0_specification_en.md": {
+      "sha256": "97551b392b2212c460edc0583053d351bfb0cebe4a26afda1e1050fee94bbd0f",
+      "reason": "Legacy 2.x/3.x documentation or receipt retained in its original revision. The proposal separates the current release tree.",
+      "successors": {
+        "AGENTS.md": "1353e981f4bdc33b302f6af6694b4b00eca68e85df1e3df334fccc0f9272a6db",
+        "BUILD.md": "e454df3bd14ce1d84a979ae21f538f069a7399bc077ac8fc601afb3a00464957"
+      }
+    },
+    "gradle/wrapper/gradle-wrapper.jar": {
+      "sha256": "33ad4583fd7ee156f533778736fa1b4940bd83b433934d1cc4e9f608e99a6a89",
+      "reason": "No third-party binary in source. Exact external restoration via the build guide.",
+      "successors": {
+        "BUILD.md": "e454df3bd14ce1d84a979ae21f538f069a7399bc077ac8fc601afb3a00464957",
+        "BUILD_ja.md": "8c4550cf9884f43158b20094afcd87d0c9f1d6e71f0597da5a37f26bd753578c",
+        "restore_inputs.py": "a25329c9cf4da02976917f6c2c372decfcb93cf03914ee4a355150499803458b"
+      }
+    },
+    "release/v3.0.0/RELEASE_RECEIPT.md": {
+      "sha256": "28b62c1bc81f42a0c85b25b8001204a93b7cc529ca37feb9f318b722157e6888",
+      "reason": "Legacy 2.x/3.x documentation or receipt retained in its original revision. The proposal separates the current release tree.",
+      "successors": {
+        "AGENTS.md": "1353e981f4bdc33b302f6af6694b4b00eca68e85df1e3df334fccc0f9272a6db",
+        "BUILD.md": "e454df3bd14ce1d84a979ae21f538f069a7399bc077ac8fc601afb3a00464957"
+      }
+    },
+    "src/fantasyEndingTest/java/com/leva/foodhealing/verification/fe6/FE6Verification.java": {
+      "sha256": "faac57afa613876a7b05cbba00a5e89cb3ff7811c7d8f462781898d00d94e1ea",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/fantasyEndingTest/java/com/leva/foodhealing/verification/fe6/mixin/DeltaObserver.java": {
+      "sha256": "b5669b7fbb4ef7d4d2fa68eb94d590d9e56d117942452514f67f10d130752a3d",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/fantasyEndingTest/java/com/leva/foodhealing/verification/fe6/mixin/NumericObserver.java": {
+      "sha256": "22b730d1d1f750c28adbab7a39e8b33b48e2269f90c1a2e8c005f8e466da61c3",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/fantasyEndingTest/java/com/leva/foodhealing/verification/fe6/mixin/PlayerHurtInput.java": {
+      "sha256": "6bec96427e4066a56eb840e8eb395e59d0d56d8938ac74d4531ecb3076214bcf",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/fantasyEndingTest/java/com/leva/foodhealing/verification/fe6/mixin/SiteObserver.java": {
+      "sha256": "7537311488b1a68750daf27732099fe60fe3294e281c107dd37217a0d678d88d",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/fantasyEndingTest/java/com/leva/foodhealing/verification/fe6/mixin/StarRng.java": {
+      "sha256": "4eab86e0809364b792059d938b8ab4d5c46b670c3374d9d3afc3a4556535f0ac",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/fantasyEndingTest/resources/META-INF/mods.toml": {
+      "sha256": "f9a6e6a860fdcfbe17c5f9a1b6c324a533741dc543a98caae21ed285cffb38a7",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/fantasyEndingTest/resources/fe6_verification.mixins.json": {
+      "sha256": "5bbb84ad1dc1eb73c5cf8608cb39be8b7e1dc192fed13330ad945aa23c292ea4",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/gametest/resources/empty.snbt": {
+      "sha256": "1ea8106c019af8269dda87d93d53836f849074524ba6543dc9776a75b26770a5",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/l2HostilityTest/java/com/leva/foodhealing/verification/L2HostilityVerification.java": {
+      "sha256": "1479ca3a3853f5d75fe9a779733763a2927215f27b6d9fd62223c18862b3c9fa",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/l2HostilityTest/resources/META-INF/mods.toml": {
+      "sha256": "152e831752d791283e0190878e9107b9edb963c64bd8bc171de36b2d06726beb",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/main/java/com/leva/foodhealing/FoodHealingCombatGameTests.java": {
+      "sha256": "c42e3bf1d5bab8f0aed9786be34c4bd4b624fb58058f8011e3769190149933df",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/main/java/com/leva/foodhealing/FoodHealingCommandGameTests.java": {
+      "sha256": "2426c0aa504d21583bb1c2e9deb4f3e1c1a593fd7c62f2c99db09b8e00647227",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/main/java/com/leva/foodhealing/FoodHealingExistingSkillsGameTests.java": {
+      "sha256": "89ff6558322e622bb55ecf81a06a62627c90e364e995becf1259174961c6ba99",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/main/java/com/leva/foodhealing/FoodHealingFlightGameTests.java": {
+      "sha256": "7497978c48e2c70d9bde8ff188cabea793a48d144174e9bf3ca28532b36ac53a",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/main/java/com/leva/foodhealing/FoodHealingFoodProductionGameTests.java": {
+      "sha256": "bcae856664be9cd852bdd4a74ba480d0d8c287d6b84453ff34fbf04884e36e3c",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/main/java/com/leva/foodhealing/FoodHealingLegacyParityGameTests.java": {
+      "sha256": "036798d9f6e12c7f0ec025e6d73fc332573c78ddff3ff98f79333a22547f13a8",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/main/java/com/leva/foodhealing/FoodHealingLocalizationGameTests.java": {
+      "sha256": "741d2fe23d83a4f716e9957ebd29b91d233b8815ea293cb50c077e749f59b414",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/main/java/com/leva/foodhealing/FoodHealingNetworkGameTests.java": {
+      "sha256": "0a3e63c1d81f6fcb211c79afbb80abc527f87d02105ebdc55264492f04cad878",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/main/java/com/leva/foodhealing/FoodHealingNutritionGameTests.java": {
+      "sha256": "f8209cc1cd50b4a4cfc604e4a5493d0e0a0a1525d47367d28024dc6fb5da03c1",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/main/java/com/leva/foodhealing/FoodHealingOptionalAbsenceGameTests.java": {
+      "sha256": "37bbee2110e12a83108716a7468e37f82167f6c78cbaa9d628fbe7a80a3ff272",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/main/java/com/leva/foodhealing/FoodHealingPrerequisiteGameTests.java": {
+      "sha256": "1a4345788f804b7f6cce3c653de7d6760f85f82d397b6f947f88d2cb151c16fa",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/main/java/com/leva/foodhealing/FoodHealingPriorityZeroGameTests.java": {
+      "sha256": "e834a6fd97bfb1611f160b3f62480f999ba03de1bcb326b3402c051b5733b0eb",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/main/java/com/leva/foodhealing/FoodHealingRebalanceGameTests.java": {
+      "sha256": "e2ef155f69503444994f273d54b1655e9485abdf66ae9050759512063f942988",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/main/java/com/leva/foodhealing/FoodHealingSuperbWarfareGameTests.java": {
+      "sha256": "26f9979949f8a2a231c33edce083c0139682cfdd7d48a26ea0638df64e8d5eed",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/main/java/com/leva/foodhealing/FoodHealingTrueRootGameTests.java": {
+      "sha256": "9b24df83a2dba2b42bf2dc58bf9e0e5c97d160388eb23423cd36b51eba6f12e0",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/main/java/com/leva/foodhealing/mixin/AbstractFurnaceMenuMixin.java": {
+      "sha256": "496cafec92af98ec83858938f0eb20c78dd6fc9312371064ed75ae79c2098c30",
+      "reason": "Manual quick-craft award moved to result slot after the transferred-count check.",
+      "successors": {
+        "src/main/java/com/leva/foodhealing/mixin/FurnaceResultSlotMixin.java": "aca6097f895d43928049199b5d8ff38397b577bbb682cf5c9d1360bd12d017c5",
+        "src/main/resources/foodhealing.mixins.json": "7e2ca03037897beef756ea6bfec4f21cd819c141c6798918216038a1332fd583"
+      }
+    },
+    "src/main/java/com/leva/foodhealing/mixin/trialmonolith/TrialInvaderHugeBeamMixin.java": {
+      "sha256": "f04aa87b62e41a83213e0ba4a35b4f5b1a13a5273a06f6903668130eedea61ff",
+      "reason": "Huge beam damage and contact handled by the combined beam and soul hook.",
+      "successors": {
+        "src/main/java/com/leva/foodhealing/mixin/trialmonolith/TrialInvaderBeamSoulMixin.java": "a245be5912819c86ef423ed7a04e5c02f15b3cbecfa9cf66efa3bdb19ce3397a",
+        "src/main/resources/foodhealing.trial_monolith.mixins.json": "911e37a90aa94ee8ade6b6ad09ec41d901ea1113ae20278982979360de2576c9"
+      }
+    },
+    "src/restartTest/java/com/leva/foodhealing/LegacyDiskVerification.java": {
+      "sha256": "7db8e8281f6fdb40e87bff7a21b636cae1b0e24c04a9c7d90780e13ac57b8224",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/restartTest/java/com/leva/foodhealing/LegacyMigrationGameTests.java": {
+      "sha256": "5ead6384a92539939b0f38504b8e0fb4d852f27bb02536ce4f9aa2e92fe30698",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/restartTest/java/com/leva/foodhealing/RealLegacyCapabilityVerification.java": {
+      "sha256": "72b89eff4da051f32d7968d53a6019d4bee6d6eb528a11aae1ee7ed3b7c0c5e1",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/restartTest/java/com/leva/foodhealing/RestartPersistenceVerification.java": {
+      "sha256": "c3f4fecb11defade7ca2239dd63b11fb42434391b57399b36dc6798231a1ac54",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/superbwarfareTest/java/com/leva/foodhealing/verification/SuperbWarfareVerification.java": {
+      "sha256": "ae8a6d76a2493ac73c983bb25ba57282c2456d9954748d616e2d496036477e1e",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/superbwarfareTest/resources/META-INF/mods.toml": {
+      "sha256": "9418f968ce85052682123de4af76545acce193296b76f6365fa1398ca4f3ef0b",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/superbwarfareTest/resources/pack.mcmeta": {
+      "sha256": "27c8387a410a823077e63a8e63c79c28fad79f653812af43e0d643373a9e62cf",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/taczTest/java/com/leva/foodhealing/TaczAmmoConservationVerification.java": {
+      "sha256": "492be9cdeeb2d8b0bdf4d53afd4d68a2191d2533d93867830cb963020df00e9b",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/taczTest/java/com/leva/foodhealing/TaczAmmoRestartVerification.java": {
+      "sha256": "15d0486cdd5085178112eca9d91896f919bcb3c9cab931f124c8ab05ddbdae54",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/taczTest/java/com/leva/foodhealing/TaczAmmoTestPlayer.java": {
+      "sha256": "789e6ad72ef59dd2579ef1779bf544aa2d59f1352c47fad6ccf64ca0078836eb",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/taczTest/java/com/leva/foodhealing/TaczClientHookBytecodeVerification.java": {
+      "sha256": "065289205a923551ce0333150f1afcad1926bf4d5e2b9b480e48d2614e458c5b",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/taczTest/java/com/leva/foodhealing/TaczIntegrationVerification.java": {
+      "sha256": "2676c56a14fca57e31cb994527dbced5879fd2be76810f22de0fa9f750c667c5",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/test/java/com/leva/foodhealing/AmmoConservationRegression.java": {
+      "sha256": "867b5930e14ed99746faf0a975e09d8aed74cba88fe13f23a47452bbeb741b3c",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/test/java/com/leva/foodhealing/DataBoundaryRegression.java": {
+      "sha256": "abb42edaa3f5cdbba72717f3b907df59ba008f2c164281af6019f6eb0e531034",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/test/java/com/leva/foodhealing/FlightRegression.java": {
+      "sha256": "14ec36525b19bc360ffb42a253c09329cab42111c4c646b7d2a62ddc89f3945a",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/test/java/com/leva/foodhealing/LegacyArchiveAudit.java": {
+      "sha256": "3631bd0c4b1037ff7517810aa49b0d6601acdbbc6123f4f8603f549c8deaa7b1",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/test/java/com/leva/foodhealing/LegacyRespecRegression.java": {
+      "sha256": "7ab3a04cf532653a693a6e61ef5b1a2d5b39e06b70263aab87ee12c9215b19a7",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/test/java/com/leva/foodhealing/LegacySkillParityRegression.java": {
+      "sha256": "756fe9e2e2a1032b0d246fe4be04f9b026e75ff7652422277ea12cd1dd45822d",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/test/java/com/leva/foodhealing/LocalizationRegression.java": {
+      "sha256": "2c96d50d9cdcfc51092cbc59d11118336b5615535a5bb7fff196394c2b5196cc",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/test/java/com/leva/foodhealing/MasteryPurchaseRegression.java": {
+      "sha256": "968faa65aaa032202567346dc8a20b0bcb8d7b3abd997c1f19733c5f5c2a4e81",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/test/java/com/leva/foodhealing/NutritionCountRegression.java": {
+      "sha256": "c47ba73b5615b2051657af81ef8a2dfc0a142d2a8637128154e8e52cee57f4c0",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/test/java/com/leva/foodhealing/OpenPrerequisiteRegression.java": {
+      "sha256": "bdd664cc94ef29a439b0d56b24ad15654fba003b772f31998ff9c49b7ea8bfce",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/test/java/com/leva/foodhealing/PurificationMasteryRegression.java": {
+      "sha256": "1cb305b3abe6bf1cb29600bf70dbe286c415d6e259a8446bf762a04fbcdf0f81",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/test/java/com/leva/foodhealing/ShokugiDataUnitTest.java": {
+      "sha256": "eb695a1a766c4009491a15399d1b2f8b0107d70cff9e7cbf7c990c3bef176378",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/test/java/com/leva/foodhealing/SkillCostRebalanceRegression.java": {
+      "sha256": "41ab8bb857064a773e9212dca7e9ef1b8f318fe5ac4806cd1fef148d73b7f53e",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/test/java/com/leva/foodhealing/SuperbWarfareRegression.java": {
+      "sha256": "92daf8d7bd6fa5c35e81cd3f955ea4802d616a58f26a7b0d12408e04e989c26b",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/test/java/com/leva/foodhealing/TruthMasteryRegression.java": {
+      "sha256": "730e51bf6276fa041cfb6b6ab239578ce3953a41bb68ffe5361f8aff3bcf1646",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/test/java/com/leva/foodhealing/client/ClientSatisfactionStateRegression.java": {
+      "sha256": "004537e479b8fffce18a92f59ae68858d4cdbfccb9e60182a4bb251a2be9c7d7",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/test/java/com/leva/foodhealing/client/FoodHealingGuiEntryPolicyRegression.java": {
+      "sha256": "aba70ec567b3e97f7ad816cb55edcacefe29c71f2c96e3dc396f3972214cf763",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/test/java/com/leva/foodhealing/client/HealthHudLayoutRegression.java": {
+      "sha256": "9f9e123cb2aa81bb4ff8fc752f9dfbcb56a1b0aaaa0645d2c8ccc5de875c3f58",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/test/java/com/leva/foodhealing/client/SkillRowControlsRegression.java": {
+      "sha256": "332328f0d351d0b714e9cb3afe78ad088ab734ce00f3a7436fb332a87f3a904c",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/test/java/com/leva/foodhealing/compat/endinglibrary/TimeStopRegression.java": {
+      "sha256": "43dd3de816fb7d6e923c75cd0435d611c5cd83ccf629e267015f42a2d2544d25",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/trialInvaderTest/java/com/leva/foodhealing/verification/TrialInvaderVerification.java": {
+      "sha256": "ee7c0958d31d224b16e765d842745ccb241c86c76efdeed3419e501d3de576ff",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/trialInvaderTest/resources/META-INF/mods.toml": {
+      "sha256": "c50087de19657cc6688ff5fbd832b968cb3bf70a98f0358d68690c9a1adb4a9d",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/trialMonolithTest/java/com/leva/foodhealing/verification/TrialMonolithVerification.java": {
+      "sha256": "3969e67dac5321d3851dbca61b74f7755e66dff7991d7fa8a866a00ae1970b2e",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/trialMonolithTest/resources/META-INF/mods.toml": {
+      "sha256": "a98e90481390633e9cc459812f750aad1dd155b1b2e420f9da79148641dae156",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    },
+    "src/trialMonolithTest/resources/pack.mcmeta": {
+      "sha256": "62e9c5e63194573c2e8198a9aa55ef3b001251f687c1b22812b321613f9d9a42",
+      "reason": "Development-only test/fixture excluded from release source. Original test remains in development history.",
+      "successors": {
+        "build.gradle": "07c115b8e402a8301dbf6b35ae6b799ed488098c51aa7ec08a871f82067a58ee",
+        "verify_release.py": "89e98a81b4c7355c960bda530017fbeb4c7187d157214fa7301257aba451a3f7"
+      }
+    }
+  }
+}

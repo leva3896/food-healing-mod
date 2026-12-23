@@ -16,11 +16,14 @@ public final class ClientModEvents {
     @SubscribeEvent
     public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(FoodHealingKeyMappings.OPEN_GUI);
+        event.register(FoodHealingKeyMappings.TOGGLE_SP_HUD);
+        event.register(FoodHealingKeyMappings.TOGGLE_HP_HUD);
     }
 
     @SubscribeEvent
     public static void onRegisterGuiOverlays(RegisterGuiOverlaysEvent event) {
         event.registerAbove(VanillaGuiOverlay.CHAT_PANEL.id(), "health_status",
                 HealthDisplayOverlay::renderForegroundOverlay);
+        event.registerAboveAll("welcome_guide", TutorialOverlay::render);
     }
 }
